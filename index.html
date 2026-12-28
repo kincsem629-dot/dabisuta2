@@ -1,0 +1,1302 @@
+<!doctype html><html><head><meta charset=utf8><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-d8wBPP8TxOQBkVN7dLeRk2hEc6QUs59Miu0bRFxz3Ns='; style-src 'unsafe-inline'; connect-src https://api.github.com; img-src 'self' data:; font-src 'self'; base-uri 'none'; form-action 'none'"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>ダビスタ2 牝系ノート</title>
+<meta name="claude:search" content="ダービースタリオン2の牧場台帳と牝系図。生産馬の血統・能力・成績を一覧し、母系の家系図として表示する。種牡馬と繁殖牝馬のデータを検索でき、所有者は新しい馬を登録・編集できる。白地に青いリンクの競馬データベース風の画面。">
+<style>
+/* Layout: 牧場の台帳。上にタブ、本体は一覧/牝系図/種牡馬/設定。登録と詳細は右（スマホは下）から出るシート */
+:root{
+  --bg:#eef2ee; --surface:#ffffff; --sunk:#e4eae5; --ink:#17221d; --muted:#5a6a62; --line:#d2dbd4;
+  --accent:#1d6a49; --accent-ink:#ffffff; --gold:#9a6a12; --gold-bg:#f6ecd6;
+  --filly:#b2405a; --colt:#2a5b98; --gelding:#6b6b6b; --danger:#b23a2a;
+  --f-display:"Shippori Mincho B1","Hiragino Mincho ProN","Yu Mincho",serif;
+  --f-body:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",system-ui,sans-serif;
+  --r:10px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f1512; --surface:#17201b; --sunk:#121a16; --ink:#e4ebe6; --muted:#97a69e; --line:#2a3630;
+  --accent:#58bd8c; --accent-ink:#0b1410; --gold:#e3b257; --gold-bg:#2c2412;
+  --filly:#ec8ba0; --colt:#8db3ea; --gelding:#a9a9a9; --danger:#ee7d6c; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1512; --surface:#17201b; --sunk:#121a16; --ink:#e4ebe6; --muted:#97a69e; --line:#2a3630;
+  --accent:#58bd8c; --accent-ink:#0b1410; --gold:#e3b257; --gold-bg:#2c2412;
+  --filly:#ec8ba0; --colt:#8db3ea; --gelding:#a9a9a9; --danger:#ee7d6c; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:14px;line-height:1.6;font-variant-numeric:tabular-nums}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1080px;margin:0 auto;padding-inline:16px;padding-block:0 96px}
+
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.top-in{max-width:1080px;margin:0 auto;padding:12px 16px 0;display:flex;flex-direction:column;gap:8px}
+.brand{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.brand h1{font-family:var(--f-display);font-weight:800;font-size:22px;margin:0;letter-spacing:.04em;text-wrap:balance}
+.brand .sub{color:var(--muted);font-size:12px}
+nav.tabs{display:flex;gap:4px;overflow-x:auto}
+nav.tabs button{border:0;background:none;padding:8px 12px;border-bottom:3px solid transparent;color:var(--muted);font-weight:700;cursor:pointer;white-space:nowrap}
+nav.tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent)}
+
+.banner{margin-top:14px;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);color:var(--muted);font-size:13px}
+.banner.warn{border-color:var(--gold);background:var(--gold-bg);color:var(--ink)}
+
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:16px}
+.toolbar input[type=search]{flex:1 1 200px;min-width:0}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:4px 12px;cursor:pointer;font-size:13px}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+input[type=text],input[type=search],input[type=number],select,textarea{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:7px 10px;width:100%}
+select{width:auto}
+textarea{min-height:70px;resize:vertical}
+
+.stats{display:flex;gap:18px;flex-wrap:wrap;margin-top:14px;color:var(--muted);font-size:13px}
+.stats b{color:var(--ink);font-size:18px;margin-right:2px}
+
+.list{margin-top:12px;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);overflow:hidden}
+.row{display:grid;grid-template-columns:28px minmax(0,1.6fr) minmax(0,1fr) minmax(0,1.1fr) auto;gap:12px;align-items:center;padding:10px 14px;border:0;border-top:1px solid var(--line);background:none;text-align:left;cursor:pointer;width:100%}
+.row:first-child{border-top:0}
+.row:hover{background:var(--sunk)}
+.r-name{font-family:var(--f-display);font-weight:800;font-size:16px;line-height:1.3;overflow-wrap:anywhere}
+.r-name small{font-family:var(--f-body);font-weight:500;color:var(--muted);font-size:12px;margin-left:6px}
+.r-ped{color:var(--muted);font-size:12px;overflow-wrap:anywhere}
+.r-rec{font-size:13px;min-width:0}
+.r-rec .wins{display:block;color:var(--muted);font-size:12px;overflow-wrap:anywhere}
+.abil-mini{display:flex;gap:3px;flex-wrap:wrap}
+.abil-mini span{display:inline-grid;place-items:center;min-width:22px;height:22px;border-radius:5px;background:var(--sunk);font-size:11px;font-weight:700;padding:0 3px}
+.abil-mini span[data-g="S"]{background:var(--gold-bg);color:var(--gold)}
+.abil-mini span[data-g="A"]{color:var(--accent)}
+.abil-mini span[data-g="◉"],.kv .v[data-g="◉"],.pgrid .v[data-g="◉"]{color:var(--gold);background:var(--gold-bg)}
+.abil-mini span[data-g="◎"],.kv .v[data-g="◎"],.pgrid .v[data-g="◎"]{color:var(--gold)}
+.abil-mini span[data-g="○"],.kv .v[data-g="○"],.pgrid .v[data-g="○"]{color:var(--accent)}
+.abil-mini span[data-g="×"],.pgrid .v[data-g="×"]{color:var(--danger)}
+.pgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.pgrid div{display:flex;justify-content:space-between;align-items:center;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+.pgrid .k{font-size:12px;color:var(--muted)}
+.pgrid .v{font-weight:700;font-size:15px}
+.ptop{grid-template-columns:repeat(7,minmax(0,1fr))}
+.ptop div{flex-direction:column;justify-content:center;padding:6px 2px;gap:0}
+.ptop .k{font-size:11px}
+@media (max-width:460px){.pgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.ptop{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.abil-grid .lbl{margin-top:6px}
+@media (max-width:720px){
+  .row{grid-template-columns:28px minmax(0,1fr) auto;row-gap:4px}
+  .row .r-abil{grid-column:2 / 4}
+  .row .r-rec{grid-column:2 / 4}
+  .row .pill{grid-column:3;grid-row:1}
+}
+.sx{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;font-size:12px;font-weight:700;color:var(--surface)}
+.sx.m{background:var(--colt)} .sx.f{background:var(--filly)} .sx.g{background:var(--gelding)}
+.pill{font-size:11px;border:1px solid var(--line);border-radius:999px;padding:1px 8px;white-space:nowrap;color:var(--muted)}
+.pill.on{border-color:var(--accent);color:var(--accent)}
+.g1{color:var(--gold);font-weight:700}
+.g1tag{display:inline-block;background:var(--gold-bg);color:var(--gold);border-radius:4px;font-size:11px;font-weight:700;padding:0 5px;margin-left:4px;vertical-align:1px}
+.empty{padding:28px 16px;text-align:center;color:var(--muted)}
+
+/* 牝系図 */
+.family{margin-top:16px;display:flex;flex-direction:column;gap:18px}
+.fam-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;overflow-x:auto}
+.fam-head{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;margin-bottom:6px}
+.fam-head h2{font-family:var(--f-display);font-weight:800;font-size:20px;margin:0}
+.fam-head .meta{color:var(--muted);font-size:12px}
+.fam-root-ped{color:var(--muted);font-size:12px;margin-bottom:8px}
+ul.tree{list-style:none;margin:0;padding:0;min-width:520px}
+ul.tree ul{list-style:none;margin:0;padding-left:26px}
+ul.tree li{position:relative}
+ul.tree ul li{border-left:1px solid var(--line)}
+ul.tree ul li:last-child{border-left-color:transparent}
+ul.tree ul li::before{content:"";position:absolute;left:-1px;top:0;width:18px;height:17px;border-left:1px solid var(--line);border-bottom:1px solid var(--line)}
+.fn{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:3px 0 3px 22px;cursor:pointer;border:0;background:none;text-align:left;width:100%}
+ul.tree > li > .fn{padding-left:0}
+.fn:hover .fn-name{text-decoration:underline}
+.fn-year{color:var(--muted);font-size:12px;width:38px}
+.fn-name{font-family:var(--f-display);font-weight:800;font-size:15px}
+.fn-name.f{color:var(--filly)}
+.fn-sire,.fn-rec{color:var(--muted);font-size:12px}
+.fn-wins{font-size:12px}
+.sx.sm{width:18px;height:18px;font-size:10px}
+
+/* 種牡馬 */
+.sire-row{grid-template-columns:minmax(0,1.2fr) minmax(0,1.4fr) minmax(0,1fr) auto}
+@media (max-width:720px){.sire-row{grid-template-columns:minmax(0,1fr) auto}.sire-row .r-ped{grid-column:1/3}.sire-row .lines{grid-column:1/3}}
+.sire-row.hidden{opacity:.5}
+.mare-row{grid-template-columns:minmax(0,1.6fr) auto minmax(0,1fr)}
+@media (max-width:720px){.mare-row{grid-template-columns:minmax(0,1fr)}.mare-row .lines{display:none}}
+.hint a,.actions a{color:var(--accent)}
+a.btn{text-decoration:none;color:var(--ink)}
+.lines{font-size:12px;color:var(--muted)}
+
+/* 設定 */
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-top:16px;display:flex;flex-direction:column;gap:12px}
+.panel h2{margin:0;font-size:15px}
+.panel p{margin:0;color:var(--muted);font-size:13px}
+
+/* buttons */
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:8px 14px;cursor:pointer;font-weight:700}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.danger{color:var(--danger);border-color:var(--danger)}
+.btn.small{padding:4px 10px;font-size:12px}
+.btn:disabled{opacity:.5;cursor:default}
+.fab{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:6;display:flex;gap:8px}
+.fab .btn{box-shadow:0 4px 16px rgb(0 0 0 / .18);padding:12px 18px;border-radius:999px}
+
+/* sheet */
+.scrim{position:fixed;inset:0;background:rgb(10 16 13 / .45);z-index:10}
+.sheet{position:fixed;z-index:11;top:0;right:0;bottom:0;width:min(560px,100%);background:var(--bg);border-left:1px solid var(--line);overflow-y:auto;padding:calc(14px + env(safe-area-inset-top,0px)) 18px calc(30px + env(safe-area-inset-bottom,0px))}
+.sheet-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+.sheet-head h2{font-family:var(--f-display);font-weight:800;font-size:22px;margin:0;overflow-wrap:anywhere}
+.x{border:0;background:var(--sunk);border-radius:50%;width:34px;height:34px;cursor:pointer;font-size:18px;flex:none}
+form.f{display:flex;flex-direction:column;gap:14px}
+.fld{display:flex;flex-direction:column;gap:4px;min-width:0}
+.fld > span,.lbl{font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.04em}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media (max-width:460px){.grid3{grid-template-columns:1fr 1fr}}
+.hint{font-size:12px;color:var(--muted);min-height:1.2em}
+.seg{display:flex;flex-wrap:wrap;gap:4px}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label{border:1px solid var(--line);background:var(--surface);border-radius:7px;padding:4px 10px;cursor:pointer;font-size:13px;min-width:34px;text-align:center}
+.seg input:checked + label{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:700}
+.seg input:focus-visible + label{outline:2px solid var(--accent);outline-offset:1px}
+.abil-grid{display:flex;flex-direction:column;gap:6px}
+.abil-grid .ab{display:grid;grid-template-columns:76px 1fr;align-items:center;gap:8px}
+.abil-grid .ab > span{font-size:13px;font-weight:700}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{display:inline-flex;align-items:center;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:2px 4px 2px 10px;font-size:13px}
+.tag button{border:0;background:none;cursor:pointer;color:var(--muted);font-size:14px;padding:0 4px}
+.addrow{display:flex;gap:6px}
+.addrow .ac{flex:1;min-width:0}
+.ac{position:relative}
+.ac-list{position:absolute;left:0;right:0;top:calc(100% + 2px);z-index:30;background:var(--surface);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px rgb(0 0 0 / .18);max-height:300px;overflow-y:auto;padding:4px 0;margin:0;list-style:none}
+.ac-list li{padding:7px 12px;cursor:pointer;display:flex;flex-direction:column;gap:1px}
+.ac-list li[aria-selected="true"],.ac-list li:hover{background:var(--sunk)}
+.ac-list b{font-weight:700}
+.ac-list mark{background:none;color:var(--accent);font-weight:800}
+.ac-list small{color:var(--muted);font-size:11px}
+.ac-list .ac-none{color:var(--muted);cursor:default}
+.actions{display:flex;flex-wrap:wrap;gap:8px;position:sticky;bottom:calc(-30px - env(safe-area-inset-bottom,0px));background:var(--bg);padding:12px 0;border-top:1px solid var(--line)}
+.err{color:var(--danger);font-size:13px}
+details.more{border:1px solid var(--line);border-radius:var(--r);padding:10px 12px;background:var(--surface)}
+details.more summary{cursor:pointer;font-weight:700}
+details.more[open] summary{margin-bottom:10px}
+
+/* detail */
+.d-meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:14px}
+.ped{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;font-size:13px}
+.ped td{border:1px solid var(--line);padding:6px 10px;vertical-align:middle}
+.ped td.p1{font-family:var(--f-display);font-weight:800;font-size:15px;width:45%}
+.ped .k{display:block;font-family:var(--f-body);font-weight:500;color:var(--muted);font-size:11px}
+.sec{margin-top:18px}
+.sec h3{font-size:13px;color:var(--muted);margin:0 0 6px;letter-spacing:.06em}
+.kv{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:6px}
+.kv div{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+.kv .k{font-size:11px;color:var(--muted);display:block}
+.kv .v{font-weight:700;font-size:15px}
+.kv .v[data-g="S"]{color:var(--gold)}
+.mini-list{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);overflow:hidden}
+.mini-list button{display:flex;gap:8px;align-items:center;border:0;border-top:1px solid var(--line);background:none;padding:7px 10px;text-align:left;cursor:pointer;flex-wrap:wrap}
+.mini-list button:first-child{border-top:0}
+.mini-list button:hover{background:var(--sunk)}
+.note{white-space:pre-wrap;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:999px;z-index:20;font-size:13px}
+@media (prefers-reduced-motion:no-preference){.sheet{animation:slide .18s ease-out}@keyframes slide{from{transform:translateX(24px);opacity:.6}to{transform:none;opacity:1}}}
+
+/* ===== netkeiba風テーマ：白地・グレーの表組み・青い馬名リンク・小さめのゴシック。血統表は父系＝青／母系＝ピンク ===== */
+:root,:root:not([data-theme="light"]){
+  --bg:#ffffff; --surface:#ffffff; --sunk:#f2f2f2; --ink:#222222; --muted:#666666; --line:#cccccc;
+  --accent:#1a4f9c; --accent-ink:#ffffff; --gold:#b07a00; --gold-bg:#fff4cc;
+  --filly:#d1306b; --colt:#1a4f9c; --gelding:#777777; --danger:#c62828;
+  --f-display:"Hiragino Kaku Gothic ProN","Hiragino Sans","Meiryo","Yu Gothic",sans-serif;
+  --f-body:"Hiragino Kaku Gothic ProN","Hiragino Sans","Meiryo","Yu Gothic",sans-serif;
+  --r:0px; color-scheme:light}
+body{font-size:13px;line-height:1.5}
+header.top{background:#fff;border-bottom:0}
+.top-in{padding-top:10px}
+.brand h1{font-weight:700;font-size:20px;letter-spacing:0}
+nav.tabs{gap:2px;border-bottom:3px solid var(--accent)}
+nav.tabs button{background:#eeeeee;border:1px solid var(--line);border-bottom:0;border-radius:3px 3px 0 0;padding:6px 14px;color:#333;font-weight:700}
+nav.tabs button[aria-selected="true"]{background:var(--accent);color:#fff;border-color:var(--accent)}
+.chip{border-radius:2px;background:#f7f7f7;padding:3px 10px;font-size:12px}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+input[type=text],input[type=search],input[type=number],select,textarea{border-radius:2px;padding:5px 8px}
+.stats b{font-size:16px}
+.list{border-radius:0;border-color:#bbbbbb}
+.row{padding:6px 10px;border-top-color:#dddddd}
+.row:nth-child(even){background:#fafafa}
+.row:hover{background:#fff9dc}
+.r-name{font-weight:700;font-size:14px;color:var(--accent)}
+.r-name small{color:var(--muted)}
+.abil-mini span{border-radius:0;border:1px solid #dddddd;background:#fff}
+.sx{border-radius:2px}
+.pill{border-radius:2px}
+.btn{border-radius:3px}
+.fab .btn{border-radius:3px}
+.banner{border-radius:0}
+.fam-card,.panel,details.more,.mini-list,.note{border-radius:0}
+.fam-head h2{font-weight:700;font-size:17px;border-left:4px solid var(--accent);padding-left:8px}
+.fn-name,.fn-name.f{font-weight:700;font-size:14px;color:var(--accent)}
+.lbl{color:#333}
+.sec h3,h3.lbl,.panel h2{background:#f2f2f2;border-left:4px solid var(--accent);padding:4px 8px;color:#222;font-size:13px;letter-spacing:0}
+.panel h2{margin:-16px -16px 0;border-bottom:1px solid var(--line)}
+.sheet{background:#fff}
+.sheet-head h2{font-weight:700;font-size:20px}
+.x{border-radius:2px}
+.ped{border-radius:0;border-color:#aaaaaa}
+.ped td{border-color:#aaaaaa;padding:5px 8px}
+.ped td.p1{font-size:14px;font-weight:700}
+.ped[aria-label="血統表"] tr:nth-child(-n+2) td{background:#e6f0fb}
+.ped[aria-label="血統表"] tr:nth-child(n+3) td{background:#fdeaf0}
+.ped a{color:var(--accent)!important}
+.kv div,.pgrid div{border-radius:0}
+.kv .k,.pgrid .k{color:#555}
+.seg label{border-radius:2px}
+.tag{border-radius:2px}
+.toast{border-radius:3px}
+.ptop{grid-template-columns:repeat(8,minmax(0,1fr))}
+.ptop .sale .v{font-size:12px;white-space:nowrap}
+@media (max-width:600px){.ptop{grid-template-columns:repeat(4,minmax(0,1fr))}.ptop .sale .v{font-size:14px}}
+.distsel{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.distsel select{min-width:96px}
+.abil-mini span.surf{margin-left:6px}
+.fnrow{display:flex;align-items:center;gap:2px}
+.fnrow .fn{flex:1;min-width:0}
+.fzoom{flex:none;border:0;background:none;color:var(--muted);width:30px;height:28px;display:grid;place-items:center;cursor:pointer;border-radius:3px}
+.fzoom:hover{background:var(--sunk);color:var(--accent)}
+.crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin-top:12px;font-size:13px}
+.crumbs button{border:0;background:none;color:var(--accent);cursor:pointer;padding:2px 0;text-decoration:underline}
+.crumbs span{color:var(--muted)}
+.abil-mini span.sale-mini{margin-left:6px;font-weight:500;font-size:12px;padding:0 6px;color:var(--ink);background:#f7f7f7}
+/* 閲覧専用（ログインしていない人）：登録・編集の操作を出さない */
+body.viewonly :is(#fab,#tabs [data-tab="settings"],#addSire,#edit,#del,#delMsg,#hide,#addKid,#buyMare){display:none!important}
+body.viewonly .actions:not(:has(a)){display:none}
+</style>
+
+<header class="top">
+  <div class="top-in">
+    <div class="brand"><h1 id="farmName">マイ牧場</h1><span class="sub">ダビスタ2 牝系ノート</span></div>
+    <nav class="tabs" role="tablist" id="tabs">
+      <button role="tab" data-tab="list" aria-selected="true">馬一覧</button>
+      <button role="tab" data-tab="family" aria-selected="false">牝系図</button>
+      <button role="tab" data-tab="sires" aria-selected="false">種牡馬</button>
+      <button role="tab" data-tab="mares" aria-selected="false">繁殖牝馬リスト</button>
+      <button role="tab" data-tab="settings" aria-selected="false">設定</button>
+    </nav>
+  </div>
+</header>
+<main class="wrap" id="main">
+  <div class="empty" id="loading">牧場の台帳を読み込んでいます。</div>
+</main>
+<div class="fab" id="fab" hidden>
+  <button class="btn" id="fabMare" type="button">＋ 繁殖牝馬</button>
+  <button class="btn primary" id="fabFoal" type="button">＋ 仔馬を登録</button>
+</div>
+<div id="sheetRoot"></div>
+<datalist id="dl-dist"></datalist>
+
+<script>
+(function(){
+"use strict";
+const DEF = {
+  farmName:"マイ牧場",
+  currentYear:2026,
+  abilities:["スピード","スタミナ","勝負根性","気性","体質"],
+  grades:["SS","S","A","B","C","D","E"]
+};
+const STATUS = ["当歳・育成","現役","繁殖牝馬","種牡馬","引退","売却・放出"];
+const COLORS = ["栗毛","栃栗毛","鹿毛","黒鹿毛","青鹿毛","青毛","芦毛","白毛"];
+const GROWTH = ["早熟","普通","晩成","持続"];
+const DIST = ["1000～1400m","1200～1600m","1400～1800m","1600～2000m","1600～2400m","1800～2400m","2000～2600m","2000～3200m"];
+const DIRT = ["◎","○","△"];
+const STYLE = ["逃げ","先行","差し","追込","自在"];
+const MAJOR = ["ロイヤルチャージャー系","ニアークティック系","ネイティヴダンサー系","ナスルーラ系","スインフォード系","マッチェム系","ハンプトン系","ヘロド系","ヒムヤー系","セントサイモン系","テディ系","ファラリス系","トムフール系"];
+const GSCALE = ["SS","S","A","B","C","D","E"];
+// 自家生産馬の能力表示（ゲームの馬詳細画面に合わせた項目）
+const MARKS = ["◉","◎","○","△","×","－"];
+const P_TOP = ["スピード","スタミナ","パワー","根性","気性"];
+const P_SURF = ["芝","ダート"];
+const P_GRID = ["スタート","コーナー","重馬場","荒れ馬場","高速馬場","体質","脚元","集中力","こわがり","音反応","反応"];
+const P_ALL = [...P_TOP,...P_SURF,...P_GRID];
+const CORNER = ["両○","右○","左○"];
+// 項目ごとにゲームで実際に出る印（高い順）
+const M3 = ["◉","◎","○"], M3L = ["◎","○","△"], M4 = ["◎","○","△","×"];
+const POPTS = {"スピード":M3,"スタミナ":M3,"パワー":M3,"根性":M3,"気性":M3L,"芝":M3L,"ダート":["◉","◎","○","△","×"],
+  "スタート":M3L,"コーナー":CORNER,"重馬場":M4,"荒れ馬場":M3L,"高速馬場":M3L,"体質":M4,"脚元":M4,"集中力":M3L,"こわがり":M3L,"音反応":M3L,"反応":M3L};
+// 距離適性：1000～3000mを100m刻みで選ぶ
+const DSTEPS = Array.from({length:21},(_,i)=>1000+i*100);
+function distParse(s){ const t=String(s||"").normalize("NFKC"); const a=(t.match(/\d{3,4}/g)||[]).map(Number); if(a.length===1 && /^[～~〜\-]/.test(t.trim())) return [null,a[0]]; return [a[0]||null, a.length>1?a[a.length-1]:null]; }
+function distSel(id,val,lbl){ const opts=[...DSTEPS]; if(val && !opts.includes(val)){ opts.push(val); opts.sort((a,b)=>a-b); } return `<select id="${id}" aria-label="距離適性の${lbl}"><option value="">${lbl}</option>${opts.map(n=>`<option value="${n}" ${val===n?"selected":""}>${n}</option>`).join("")}</select>`; }
+const yen = v => { const n=+v; if(!n) return "—"; const o=Math.floor(n/10000), m=n%10000; return o ? `${o}億${m?m+"万":""}` : `${n.toLocaleString()}万`; };
+const ownBred = h => h && h.cat==="own" && h.origin!=="導入";
+const SRC = "https://al-gest.com/derbystallion2/";
+// [表示名, 区分, 読み・別名]。JRAは2025年の平地重賞の格付け
+const RACES = [["フェブラリーS(G1)","JRA",""],["高松宮記念(G1)","JRA","たかまつのみやきねん"],["大阪杯(G1)","JRA","おおさかはい"],["桜花賞(G1)","JRA","おうかしょう"],["皐月賞(G1)","JRA","さつきしょう"],["天皇賞・春(G1)","JRA","てんのうしょうはる"],["NHKマイルC(G1)","JRA",""],["ヴィクトリアマイル(G1)","JRA",""],["オークス(G1)","JRA","ゆうしゅんひんば 優駿牝馬"],["日本ダービー(G1)","JRA","にほんだーびー とうきょうゆうしゅん 東京優駿"],["安田記念(G1)","JRA","やすだきねん"],["宝塚記念(G1)","JRA","たからづかきねん"],["スプリンターズS(G1)","JRA",""],["秋華賞(G1)","JRA","しゅうかしょう"],["菊花賞(G1)","JRA","きっかしょう"],["天皇賞・秋(G1)","JRA","てんのうしょうあき"],["エリザベス女王杯(G1)","JRA","えりざべすじょおうはい"],["マイルCS(G1)","JRA","まいるちゃんぴおんしっぷ"],["ジャパンC(G1)","JRA","じゃぱんかっぷ"],["チャンピオンズC(G1)","JRA","ちゃんぴおんずかっぷ"],["阪神JF(G1)","JRA","はんしんじゅべないるふぃりーず"],["朝日杯FS(G1)","JRA","あさひはいふゅーちゅりてぃすてーくす"],["ホープフルS(G1)","JRA",""],["有馬記念(G1)","JRA","ありまきねん"],["日経新春杯(G2)","JRA","にっけいしんしゅんはい"],["AJCC(G2)","JRA","あめりかじぇいしーしー"],["プロキオンS(G2)","JRA",""],["京都記念(G2)","JRA","きょうときねん"],["中山記念(G2)","JRA","なかやまきねん"],["チューリップ賞(G2)","JRA",""],["フィリーズレビュー(G2)","JRA",""],["弥生賞(G2)","JRA","やよいしょう"],["スプリングS(G2)","JRA",""],["金鯱賞(G2)","JRA","きんしゃちしょう"],["阪神大賞典(G2)","JRA","はんしんだいしょうてん"],["日経賞(G2)","JRA","にっけいしょう"],["ニュージーランドT(G2)","JRA",""],["阪神牝馬S(G2)","JRA","はんしんひんばすてーくす"],["青葉賞(G2)","JRA","あおばしょう"],["フローラS(G2)","JRA",""],["マイラーズC(G2)","JRA",""],["京王杯SC(G2)","JRA","けいおうはいすぷりんぐかっぷ"],["京都新聞杯(G2)","JRA","きょうとしんぶんはい"],["目黒記念(G2)","JRA","めぐろきねん"],["札幌記念(G2)","JRA","さっぽろきねん"],["紫苑S(G2)","JRA","しおんすてーくす"],["セントウルS(G2)","JRA",""],["ローズS(G2)","JRA",""],["セントライト記念(G2)","JRA",""],["オールカマー(G2)","JRA",""],["神戸新聞杯(G2)","JRA","こうべしんぶんはい"],["毎日王冠(G2)","JRA","まいにちおうかん"],["京都大賞典(G2)","JRA","きょうとだいしょうてん"],["アイルランドT(G2)","JRA",""],["スワンS(G2)","JRA",""],["富士S(G2)","JRA","ふじすてーくす"],["京王杯2歳S(G2)","JRA","けいおうはいにさいすてーくす"],["アルゼンチン共和国杯(G2)","JRA","あるぜんちんきょうわこくはい"],["デイリー杯2歳S(G2)","JRA","でいりーはいにさいすてーくす"],["東スポ杯2歳S(G2)","JRA","とうすぽはいにさいすてーくす"],["ステイヤーズS(G2)","JRA",""],["阪神C(G2)","JRA","はんしんかっぷ"],["中山金杯(G3)","JRA","なかやまきんぱい"],["京都金杯(G3)","JRA","きょうときんぱい"],["フェアリーS(G3)","JRA",""],["シンザン記念(G3)","JRA",""],["京成杯(G3)","JRA","けいせいはい"],["小倉牝馬S(G3)","JRA","こくらひんばすてーくす"],["根岸S(G3)","JRA","ねぎしすてーくす"],["シルクロードS(G3)","JRA",""],["東京新聞杯(G3)","JRA","とうきょうしんぶんはい"],["きさらぎ賞(G3)","JRA",""],["クイーンC(G3)","JRA",""],["共同通信杯(G3)","JRA","きょうどうつうしんはい"],["ダイヤモンドS(G3)","JRA",""],["阪急杯(G3)","JRA","はんきゅうはい"],["小倉大賞典(G3)","JRA","こくらだいしょうてん"],["オーシャンS(G3)","JRA",""],["中山牝馬S(G3)","JRA","なかやまひんばすてーくす"],["フラワーC(G3)","JRA",""],["ファルコンS(G3)","JRA",""],["愛知杯(G3)","JRA","あいちはい"],["毎日杯(G3)","JRA","まいにちはい"],["マーチS(G3)","JRA",""],["ダービー卿CT(G3)","JRA","だーびーきょうちゃれんじとろふぃー"],["チャーチルダウンズC(G3)","JRA",""],["アンタレスS(G3)","JRA",""],["福島牝馬S(G3)","JRA","ふくしまひんばすてーくす"],["ユニコーンS(G3)","JRA",""],["エプソムC(G3)","JRA",""],["新潟大賞典(G3)","JRA","にいがただいしょうてん"],["平安S(G3)","JRA","へいあんすてーくす"],["葵S(G3)","JRA","あおいすてーくす"],["函館スプリントS(G3)","JRA","はこだてすぷりんとすてーくす"],["府中牝馬S(G3)","JRA","ふちゅうひんばすてーくす"],["しらさぎS(G3)","JRA",""],["ラジオNIKKEI賞(G3)","JRA","らじおにっけいしょう"],["函館記念(G3)","JRA","はこだてきねん"],["北九州記念(G3)","JRA","きたきゅうしゅうきねん"],["七夕賞(G3)","JRA","たなばたしょう"],["小倉記念(G3)","JRA","こくらきねん"],["函館2歳S(G3)","JRA","はこだてにさいすてーくす"],["関屋記念(G3)","JRA","せきやきねん"],["東海S(G3)","JRA","とうかいすてーくす"],["アイビスサマーダッシュ(G3)","JRA",""],["クイーンS(G3)","JRA",""],["エルムS(G3)","JRA",""],["レパードS(G3)","JRA",""],["CBC賞(G3)","JRA","しーびーしーしょう"],["中京記念(G3)","JRA","ちゅうきょうきねん"],["新潟2歳S(G3)","JRA","にいがたにさいすてーくす"],["キーンランドC(G3)","JRA",""],["新潟記念(G3)","JRA","にいがたきねん"],["中京2歳S(G3)","JRA","ちゅうきょうにさいすてーくす"],["京成杯オータムH(G3)","JRA","けいせいはいおーたむはんでぃきゃっぷ"],["札幌2歳S(G3)","JRA","さっぽろにさいすてーくす"],["チャレンジC(G3)","JRA",""],["シリウスS(G3)","JRA",""],["サウジアラビアRC(G3)","JRA","さうじあらびあろいやるかっぷ"],["アルテミスS(G3)","JRA",""],["ファンタジーS(G3)","JRA",""],["武蔵野S(G3)","JRA","むさしのすてーくす"],["みやこS(G3)","JRA",""],["福島記念(G3)","JRA","ふくしまきねん"],["京都2歳S(G3)","JRA","きょうとにさいすてーくす"],["京阪杯(G3)","JRA","けいはんはい"],["ターコイズS(G3)","JRA",""],["鳴尾記念(G3)","JRA","なるおきねん"],["中日新聞杯(G3)","JRA","ちゅうにちしんぶんはい"],["カペラS(G3)","JRA",""],["東京大賞典(G1)","地方・交流","とうきょうだいしょうてん 大井"],["帝王賞(JpnI)","地方・交流","ていおうしょう 大井"],["JBCクラシック(JpnI)","地方・交流",""],["JBCスプリント(JpnI)","地方・交流",""],["JBCレディスクラシック(JpnI)","地方・交流",""],["羽田盃(JpnI)","地方・交流","はねだはい 大井"],["東京ダービー(JpnI)","地方・交流","とうきょうだーびー 大井"],["ジャパンダートクラシック(JpnI)","地方・交流","大井"],["川崎記念(JpnI)","地方・交流","かわさききねん"],["全日本2歳優駿(JpnI)","地方・交流","ぜんにほんにさいゆうしゅん 川崎"],["かしわ記念(JpnI)","地方・交流","船橋"],["さきたま杯(JpnI)","地方・交流","さきたまはい 浦和"],["マイルCS南部杯(JpnI)","地方・交流","まいるちゃんぴおんしっぷなんぶはい 盛岡"],["東京盃(JpnII)","地方・交流","とうきょうはい 大井"],["レディスプレリュード(JpnII)","地方・交流","大井"],["京浜盃(JpnII)","地方・交流","けいひんはい 大井"],["エンプレス杯(JpnII)","地方・交流","えんぷれすはい 川崎"],["関東オークス(JpnII)","地方・交流","かんとうおーくす 川崎"],["日本テレビ盃(JpnII)","地方・交流","にほんてれびはい 船橋"],["ダイオライト記念(JpnII)","地方・交流","だいおらいときねん 船橋"],["浦和記念(JpnII)","地方・交流","うらわきねん"],["不来方賞(JpnII)","地方・交流","こずかたしょう 盛岡"],["東京スプリント(JpnIII)","地方・交流","大井"],["雲取賞(JpnIII)","地方・交流","くもとりしょう 大井"],["スパーキングレディーC(JpnIII)","地方・交流","川崎"],["クイーン賞(JpnIII)","地方・交流","くいーんしょう 船橋"],["マリーンC(JpnIII)","地方・交流","船橋"],["クラスターC(JpnIII)","地方・交流","盛岡"],["マーキュリーC(JpnIII)","地方・交流","盛岡"],["凱旋門賞(G1)","海外","がいせんもんしょう フランス"],["ドバイワールドカップ(G1)","海外","どばいわーるどかっぷ ドバイWC"],["ケンタッキーダービー(G1)","海外","アメリカ"],["BCクラシック(G1)","海外","ぶりーだーずかっぷくらしっく ブリーダーズカップクラシック アメリカ"]];
+
+const S = {
+  horses:new Map(), settings:{...DEF}, ready:false, viewOnly:false, localError:"", storedRaw:null, baseSha:null,dirty:false,catalogs:null,token:null,syncBusy:false,syncMessage:"未接続",
+  tab:"list", q:"", st:"all", sex:"all", sort:"yearDesc",
+  famRoot:"all", famFocus:null, famMales:true, sireQ:"", sireRegion:"all", sireSort:"name", showHidden:false,
+  cat:new Map(), mares:new Map(), mareQ:"", mareLine:"all", mareSort:"price",
+  sheet:null // {type:'detail'|'form'|'sireForm'|'mare', id, preset}
+};
+const $ = (s,el=document)=>el.querySelector(s);
+const esc = v => String(v ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const isG1 = s => /G1|GⅠ|\(GI\)|JpnI(?!I)/.test(s||"");
+// 勝鞍の格（G1/JpnI→G2/JpnII→G3/JpnIII→その他）。同じ格は入力順のまま
+const winRank = s => { s=String(s||""); if(isG1(s)) return 1; if(/G2|GⅡ|\(GII\)|JpnII(?!I)/.test(s)) return 2; if(/G3|GⅢ|\(GIII\)|JpnIII/.test(s)) return 3; return 9; };
+const winsSorted = h => (h&&h.bigWins||[]).map((w,i)=>[w,i]).sort((a,b)=>winRank(a[0])-winRank(b[0])||a[1]-b[1]).map(x=>x[0]);
+
+/* ---------- data helpers ---------- */
+// ゲームの種牡馬データ(S.cat)に、DBの同じIDの文書（非表示・メモなどの上書き）を重ねる
+const all = () => { const m=new Map(S.cat); for(const [k,v] of S.horses) m.set(k,{...(S.cat.get(k)||{}),...v}); return [...m.values()]; };
+const own = () => [...S.horses.values()].filter(h=>h.cat==="own");
+let IDX = {all:[], sires:[], byName:new Map()};
+function reindex(){
+  const a=all(); const sires=a.filter(h=>h.cat==="sire"); const byName=new Map();
+  for(const s of sires) byName.set(norm(s.name),s);
+  for(const h of own()) if(h.sex==="牡" && h.name) byName.set(norm(h.name),h);
+  IDX={all:a,sires,byName};
+}
+const masterSires = () => IDX.sires;
+const get = id => { if(!id) return null; const d=S.horses.get(id), c=S.cat.get(id); return d ? (c?{...c,...d}:d) : (c||null); };
+const sireOf = h => (h && (get(h.sireId) || findSireByName(h.sireName))) || null;
+const priceNum = p => { if(!p) return 0; const o=/(\d+)億/.exec(p), m=/(\d+)万/.exec(p); return (o?+o[1]*10000:0)+(m?+m[1]:0); };
+const gradeRank = g => { const i=GSCALE.indexOf(String(g||"").split("（")[0]); return i<0?99:i; };
+// 全角数字（日本語入力のまま打った数字）も受け付ける
+const toInt = v => { const n=parseInt(String(v??"").normalize("NFKC").replace(/[^\d]/g,""),10); return Number.isFinite(n)?n:null; };
+const gradeOf = v => String(v||"").split("（")[0];
+function sireOptions(includeHidden){
+  const m = masterSires().filter(h=>includeHidden||!h.hidden);
+  const o = own().filter(h=>h.sex==="牡" && h.status==="種牡馬");
+  return [...o,...m].sort((a,b)=>a.name.localeCompare(b.name,"ja"));
+}
+const norm = s => String(s||"").replace(/[\s・※]/g,"").toLowerCase();
+function findSireByName(name){
+  if(!name) return null;
+  return IDX.byName.get(norm(name)) || null;
+}
+function sireLabel(h){ const s=sireOf(h); return s ? nameOf(s) : (h.sireName||""); }
+function damLabel(h){ const d=get(h.damId); return d ? nameOf(d) : (h.damName||""); }
+function damSireLabel(h){ const d=get(h.damId); return d ? sireLabel(d) : (h.damSireName||""); }
+function nameOf(h){ if(h.name) return h.name; const d=damLabel(h); return d ? `${d}の${h.year||""}` : "（名前未定）"; }
+function lineOf(h,depth=0){
+  if(!h||depth>12) return "";
+  if(h.cat==="sire"||h.cat==="catalog") return h.line||"";
+  return lineOf(sireOf(h),depth+1) || "";
+}
+function majorOf(h,depth=0){
+  if(!h||depth>12) return "";
+  if(h.cat==="sire"||h.cat==="catalog") return h.majorLine||"";
+  return majorOf(sireOf(h),depth+1);
+}
+const kids = id => own().filter(h=>h.damId===id).sort((a,b)=>(a.year||0)-(b.year||0)||nameOf(a).localeCompare(nameOf(b),"ja"));
+const sireKids = id => own().filter(h=>{ const s=sireOf(h); return s && s.id===id; }).sort((a,b)=>(b.year||0)-(a.year||0));
+const recText = h => (h.starts? `${h.starts}戦${h.wins||0}勝` : (h.wins? `${h.wins}勝`:""));
+const hasG1 = h => (h.bigWins||[]).some(isG1);
+const sxClass = s => s==="牝"?"f":s==="セ"?"g":"m";
+function roots(){
+  return own().filter(h=>h.sex==="牝" && !get(h.damId)).sort((a,b)=>(a.year||0)-(b.year||0));
+}
+function descendants(id,acc=[]){ for(const k of kids(id)){acc.push(k); descendants(k.id,acc);} return acc; }
+
+/* ---------- persistence ---------- */
+const isObj=v=>v!==null&&typeof v==="object"&&!Array.isArray(v);
+const strList=v=>Array.isArray(v)&&v.every(x=>typeof x==="string");
+const reject=msg=>{throw new Error(msg);};
+function validateSettings(st){
+  if(!isObj(st)||typeof st.farmName!=="string"||!Number.isSafeInteger(st.currentYear)||!strList(st.abilities)||!strList(st.grades)) reject("設定の形式が正しくありません。");
+}
+function validateHorses(hs){
+  if(!Array.isArray(hs)||hs.length>10000) reject("馬のデータの形式が正しくありません。");
+  const map=new Map();
+  for(const h of hs){
+    if(!isObj(h)||typeof h.id!=="string"||!h.id||map.has(h.id)||!["own","sire"].includes(h.cat)) reject("馬のIDが空欄・重複しているか、区分が不正です。");
+    for(const k of ["name","sex","status","origin","sireName","damName","damSireName","notes","dist","growth","color","line","majorLine","region","src","damId","sireId"]){
+      if(h[k]!=null&&typeof h[k]!=="string") reject("馬の文字項目の形式が正しくありません。");
+    }
+    for(const k of ["year","starts","wins","prize","salePrice"]){
+      if(h[k]!=null&&!Number.isFinite(h[k])) reject("馬の数値項目の形式が正しくありません。");
+    }
+    if(h.bigWins!=null&&!strList(h.bigWins)) reject("勝鞍の形式が正しくありません。");
+    for(const k of ["abil","abilNum","params"]) if(h[k]!=null&&!isObj(h[k])) reject("能力の形式が正しくありません。");
+    if(h.src&&!/^https?:\/\//i.test(h.src)) reject("参照先の形式が正しくありません。");
+    if(h.cat==="own"&&S.cat.has(h.id)) reject("種牡馬カタログと馬のIDが重複しています。");
+    map.set(h.id,h);
+  }
+  for(const h of hs){
+    const seen=new Set([h.id]); let id=h.damId;
+    while(id){
+      if(seen.has(id)) reject("牝系に循環があります。");
+      seen.add(id); id=map.get(id)?.damId||null;
+    }
+  }
+  return map;
+}
+function payload(horses=S.horses,settings=S.settings){
+  return {app:"dabisuta2-himei",version:1,settings, horses:[...horses.values()]};
+}
+function decode(obj){
+  if(!isObj(obj)||obj.app!=="dabisuta2-himei"||obj.version!==1) reject("牝系ノートのJSON（version 1）を選んでください。");
+  validateSettings(obj.settings);
+  return {horses:validateHorses(obj.horses),settings:obj.settings};
+}
+// Sync only this dedicated private repository. No reads, writes or token reuse from spine.
+const LOCAL_KEY="dabisuta2.sync.v1";
+const TOKEN_KEY=LOCAL_KEY+".token";
+const REPO="kincsem629-dot/dabisuta2-data";
+const API="https://api.github.com/repos/"+REPO;
+const SHA=/^[0-9a-f]{40}$/;
+const tokenValid=t=>typeof t==="string"&&/^github_pat_[A-Za-z0-9_]{20,250}$/.test(t);
+const canonical=v=>Array.isArray(v)?v.map(canonical):isObj(v)?Object.fromEntries(Object.keys(v).sort().map(k=>[k,canonical(v[k])])):v;
+const same=(a,b)=>JSON.stringify(canonical(a))===JSON.stringify(canonical(b));
+function equalPayload(a,b){
+  if(!same(a.settings,b.settings)||a.horses.length!==b.horses.length)return false;
+  const byId=new Map(a.horses.map(h=>[h.id,h]));
+  return b.horses.every(h=>byId.has(h.id)&&same(byId.get(h.id),h));
+}
+function validateCatalogs(c){
+  if(!isObj(c)||!Array.isArray(c.sires)||!Array.isArray(c.mares)||c.sires.length!==237||c.mares.length!==327)reject("カタログの形式・件数が一致しません。");
+  for(const rows of [c.sires,c.mares]){
+    const ids=new Set();
+    for(const h of rows){
+      if(!isObj(h)||typeof h.id!=="string"||!h.id||ids.has(h.id)||typeof h.name!=="string"||(h.src&&!/^https?:\/\//i.test(h.src)))reject("カタログの形式が正しくありません。");
+      ids.add(h.id);
+    }
+  }
+}
+function useCatalogs(c){validateCatalogs(c);S.catalogs=c;S.cat=new Map(c.sires.map(h=>[h.id,h]));S.mares=new Map(c.mares.map(h=>[h.id,h]));}
+function envelope(horses=S.horses,settings=S.settings,baseSha=S.baseSha,dirty=S.dirty,catalogs=S.catalogs){
+  return {version:1,data:payload(horses,settings),baseSha,dirty,catalogs};
+}
+function readEnvelope(obj){
+  if(!isObj(obj)||obj.version!==1||typeof obj.dirty!=="boolean"||(obj.baseSha!==null&&!SHA.test(obj.baseSha)))reject("保存形式が正しくありません。");
+  if(obj.catalogs)useCatalogs(obj.catalogs);
+  else if(obj.baseSha!==null||obj.data?.horses?.length)reject("カタログがありません。");
+  const d=decode(obj.data);
+  return {...d,baseSha:obj.baseSha,dirty:obj.dirty};
+}
+function assertFresh(){if(localStorage.getItem(LOCAL_KEY)!==S.storedRaw)reject("別の画面で保存内容が変わりました。再読み込みしてください。");}
+function persist(horses,settings,baseSha,dirty,catalogs=S.catalogs){
+  validateSettings(settings);validateHorses([...horses.values()]);
+  assertFresh();
+  const raw=JSON.stringify(envelope(horses,settings,baseSha,dirty,catalogs));
+  localStorage.setItem(LOCAL_KEY,raw);
+  S.storedRaw=raw;S.horses=horses;S.settings=settings;S.baseSha=baseSha;S.dirty=dirty;
+}
+function commit(horses,settings){
+  if(S.viewOnly||!S.catalogs)reject("先に非公開データと接続してください。");
+  if(S.syncBusy)reject("同期中です。少し待ってから保存してください。");
+  persist(horses,settings,S.baseSha,true);
+  S.syncMessage="この端末に保存しました・同期待ち";
+  render();scheduleSync();
+}
+function encode64(s){
+  const bytes=new TextEncoder().encode(s);let bin="";
+  for(let i=0;i<bytes.length;i+=8192)bin+=String.fromCharCode(...bytes.subarray(i,i+8192));
+  return btoa(bin);
+}
+function decode64(s){return new TextDecoder("utf-8",{fatal:true}).decode(Uint8Array.from(atob(s.replace(/\s/g,"")),c=>c.charCodeAt(0)));}
+async function callRepo(token,path="",options={}){
+  if(!tokenValid(token))reject("この保管庫専用のfine-grainedトークンを入力してください。");
+  let res;
+  const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),25000);
+  try{
+    res=await fetch(API+path,{...options,cache:"no-store",credentials:"omit",redirect:"error",signal:ctl.signal,
+      headers:{Accept:"application/vnd.github+json",Authorization:"Bearer "+token,"X-GitHub-Api-Version":"2022-11-28",...(options.body?{"Content-Type":"application/json"}:{})}});
+    if(!res.ok)reject(({401:"鍵が正しくないか期限切れです。",403:"鍵の権限を確認してください。",404:"専用保管庫またはファイルが見つかりません。",409:"別端末の更新と競合しました。",422:"GitHubが更新を受理しませんでした。"})[res.status]||"GitHub エラー "+res.status);
+    return await res.json();
+  }catch(e){if(e.name==="AbortError"||e instanceof TypeError)reject("通信が完了しませんでした。同期結果を確認するまで上書きしません。");throw e;}
+  finally{clearTimeout(timer);}
+}
+async function confirmPrivate(token){
+  const r=await callRepo(token);
+  if(r.private!==true||r.full_name?.toLowerCase()!==REPO.toLowerCase()||r.default_branch!=="main"||r.archived||r.disabled)reject("指定の非公開保管庫（main）が確認できません。同期を停止しました。");
+}
+async function remoteFile(token,name){
+  if(!["horses.json","data/sires.json","data/mares.json"].includes(name))reject("同期範囲外のファイルです。");
+  const f=await callRepo(token,"/contents/"+name+"?ref=main");
+  if(f.type!=="file"||f.path!==name||!SHA.test(f.sha)||f.encoding!=="base64"||typeof f.content!=="string"||!Number.isSafeInteger(f.size)||f.size>950000)reject("保管庫のファイル形式が正しくありません。");
+  return {sha:f.sha,obj:JSON.parse(decode64(f.content))};
+}
+async function publishSnapshot(token,remoteSha,data){
+  // Check privacy immediately before the only write. Never create a missing file.
+  await confirmPrivate(token);
+  const text=JSON.stringify(data,null,1);
+  if(new TextEncoder().encode(text).length>950000)reject("データが大きすぎます。JSONを退避してください。");
+  await callRepo(token,"/contents/horses.json",{method:"PUT",body:JSON.stringify({message:"牝系ノートのデータ更新",content:encode64(text),sha:remoteSha,branch:"main"})});
+  const written=await remoteFile(token,"horses.json");decode(written.obj);
+  if(!equalPayload(data,written.obj))reject("書き込み直後の読み戻しが一致しません。端末のデータを保持しています。");
+  return written.sha;
+}
+// Initial connection is read-only. If both sides contain different data, never silently overwrite.
+async function reconcile(token,{allowPush=true}={}){
+  assertFresh();await confirmPrivate(token);
+  let catalogs=S.catalogs;
+  if(!catalogs){
+    const [sires,mares]=await Promise.all([remoteFile(token,"data/sires.json"),remoteFile(token,"data/mares.json")]);
+    catalogs={sires:sires.obj,mares:mares.obj};validateCatalogs(catalogs);
+  }
+  const remote=await remoteFile(token,"horses.json");
+  // Validate against the received catalog without mutating user records on failure.
+  const prior=S.catalogs,oldCat=S.cat,oldMares=S.mares;
+  let d;
+  try{useCatalogs(catalogs);d=decode(remote.obj);}
+  finally{S.catalogs=prior;S.cat=oldCat;S.mares=oldMares;}
+  const local=payload();
+  const match=equalPayload(local,remote.obj);
+  let hs=S.horses,st=S.settings,sha=remote.sha,dirty=false;
+  if(!match){
+    if(S.baseSha===null){
+      if(S.storedRaw!==null||S.horses.size||S.dirty)reject("初回接続時に端末と保管庫の内容が異なります。どちらも保持しています。JSONを書き出して確認してください。");
+      hs=d.horses;st=d.settings;
+    }else if(!S.dirty){hs=d.horses;st=d.settings;}
+    else if(S.baseSha===remote.sha){
+      if(allowPush){assertFresh();sha=await publishSnapshot(token,remote.sha,local);}
+      else dirty=true; // New or renewed key never pushes until a subsequent sync.
+    }else reject("端末と保管庫の更新が競合しています。どちらも保持しているので、JSONを書き出して確認してください。");
+  }
+  assertFresh();
+  const priorCat=S.catalogs,pc=S.cat,pm=S.mares;
+  try{useCatalogs(catalogs);persist(hs,st,sha,dirty,catalogs);}
+  catch(e){S.catalogs=priorCat;S.cat=pc;S.mares=pm;throw e;}
+}
+let syncTimer=null;
+function scheduleSync(){
+  if(!S.token||S.syncBusy)return;
+  clearTimeout(syncTimer);
+  syncTimer=setTimeout(()=>{if(S.sheet&&["form","sireForm"].includes(S.sheet.type))return;void syncNow();},800);
+}
+function refreshSyncStatus(){
+  const b=$("#syncStatus");if(b)b.textContent=S.syncMessage;
+  const go=$("#syncNow");if(go)go.disabled=S.syncBusy;
+}
+async function syncNow({allowPush=true}={}){
+  if(!S.token||S.syncBusy||S.viewOnly)return false;
+  if(S.sheet&&["form","sireForm"].includes(S.sheet.type))return false;
+  clearTimeout(syncTimer);
+  S.syncBusy=true;S.syncMessage="同期中…";refreshSyncStatus();
+  let ok=false;
+  try{await reconcile(S.token,{allowPush});S.syncMessage=S.dirty?"接続済み・未同期の変更あり（同期するを押してください）":"同期済み";ok=true;}
+  catch(e){S.syncMessage="同期停止： "+dbErr(e);}
+  finally{S.syncBusy=false;render();}
+  return ok;
+}
+async function connectToken(token,remember){
+  if(!tokenValid(token))reject("専用のfine-grainedトークンを入力してください。");
+  if(S.syncBusy)reject("同期中です。");
+  S.token=token;
+  const ok=await syncNow({allowPush:false});
+  // If initial read fails, don't keep unverified credentials or permit an auto-write.
+  if(!ok){S.token=null;localStorage.removeItem(TOKEN_KEY);render();return false;}
+  if(remember)localStorage.setItem(TOKEN_KEY,token);else localStorage.removeItem(TOKEN_KEY);
+  render();return true;
+}
+function disconnectToken(){
+  if(S.syncBusy)return;
+  clearTimeout(syncTimer);S.token=null;localStorage.removeItem(TOKEN_KEY);
+  S.syncMessage=S.dirty?"接続解除・未同期の変更あり":"この端末のみ・接続解除";render();
+}
+function newId(){
+  let id; do{id="h"+Date.now().toString(36)+Math.random().toString(36).slice(2,10);}while(get(id));
+  return id;
+}
+async function saveHorse(id,data){
+  const body=JSON.parse(JSON.stringify(data)); delete body.id;
+  const next=new Map(S.horses); next.set(id,{id,...body});
+  commit(next,S.settings);
+}
+async function deleteHorse(id){
+  const next=new Map(S.horses); next.delete(id);
+  commit(next,S.settings);
+}
+async function saveSettings(patch){commit(new Map(S.horses),{...S.settings,...patch});}
+function stripDefaults(s){return {...s};}
+function toast(msg){
+  const t=document.createElement("div"); t.className="toast"; t.textContent=msg; t.setAttribute("role","status");
+  document.body.appendChild(t); setTimeout(()=>t.remove(),2200);
+}
+function dbErr(e){
+  if(e?.name==="QuotaExceededError") return "保存容量が不足しています。既存の保存内容は変更していません。";
+  if(e?.name==="SecurityError") return "ブラウザ内保存が利用できません。";
+  return e?.message||"保存できませんでした。";
+}
+
+/* ---------- render: shell ---------- */
+function render(){
+  reindex();
+  $("#farmName").textContent = S.settings.farmName || "マイ牧場";
+  document.querySelectorAll("#tabs button").forEach(b=>b.setAttribute("aria-selected", String(b.dataset.tab===S.tab)));
+  document.body.classList.toggle("viewonly",S.viewOnly);
+  $("#fab").hidden = !S.ready || S.viewOnly || !S.catalogs || S.tab==="settings";
+  const m = $("#main");
+  if(!S.ready){ return; }
+  let html = "";
+  if(S.localError){m.textContent="読み込みを停止しました。保存内容は上書きしていません。 "+S.localError; return;}
+  html += '<div class="banner" role="status"><span id="syncStatus">'+esc(S.syncMessage)+'</span> '+(S.token?'<button class="btn" id="syncNow" '+(S.syncBusy?'disabled':'')+'>同期する</button>':'<button class="btn" id="syncSetup">接続設定</button>')+'</div>';
+  if(!S.catalogs){ S.tab="settings"; html += viewSyncSettings(); m.innerHTML=html; bindSync(); return; }
+  if(!S.horses.size) html += '<div class="banner">設定の「JSONを読み込む」からバックアップを復元できます。</div>';
+  if(S.tab==="list") html += viewList();
+  else if(S.tab==="family") html += viewFamily();
+  else if(S.tab==="sires") html += viewSires();
+  else if(S.tab==="mares") html += viewMares();
+  else html += viewSettings();
+  m.innerHTML = html;
+  bindView();
+  bindSync();
+  refreshDatalists();
+  if(S.sheet && S.sheet.type==="detail") renderSheet();
+}
+function refreshDatalists(){
+  $("#dl-dist").innerHTML = DIST.map(r=>`<option value="${esc(r)}">`).join("");
+}
+
+/* ---------- 馬一覧 ---------- */
+function viewList(){
+  const list = own();
+  const sample = list.some(h=>h.sample);
+  const nMare = list.filter(h=>h.status==="繁殖牝馬").length;
+  const nRace = list.filter(h=>h.status==="現役").length;
+  const nG1 = list.filter(hasG1).length;
+  let rows = list.filter(h=>{
+    if(S.st!=="all"){ if(S.st==="引退・放出"){ if(!(h.status==="引退"||h.status==="売却・放出")) return false; } else if(h.status!==S.st) return false; }
+    if(S.sex!=="all" && h.sex!==S.sex) return false;
+    if(S.q){ const t=[nameOf(h),sireLabel(h),damLabel(h),damSireLabel(h),(h.bigWins||[]).join(" "),h.notes].join(" "); if(!t.includes(S.q)) return false; }
+    return true;
+  });
+  const cmp = {
+    yearDesc:(a,b)=>(b.year||0)-(a.year||0)||nameOf(a).localeCompare(nameOf(b),"ja"),
+    yearAsc:(a,b)=>(a.year||0)-(b.year||0)||nameOf(a).localeCompare(nameOf(b),"ja"),
+    name:(a,b)=>nameOf(a).localeCompare(nameOf(b),"ja"),
+    wins:(a,b)=>(b.wins||0)-(a.wins||0),
+    prize:(a,b)=>(b.prize||0)-(a.prize||0)
+  }[S.sort];
+  rows.sort(cmp);
+  const stOpts = [["all","すべて"],["当歳・育成","育成"],["現役","現役"],["繁殖牝馬","繁殖牝馬"],["種牡馬","種牡馬"],["引退・放出","引退・放出"]];
+  const ab = S.settings.abilities.slice(0,6);
+  return `
+  ${sample?`<div class="banner">いま入っている「サンプル」の馬は動作確認用の例です。設定タブからまとめて削除できます。</div>`:""}
+  <div class="stats"><span><b>${list.length}</b>頭登録</span><span><b>${nMare}</b>繁殖牝馬</span><span><b>${nRace}</b>現役</span><span><b>${nG1}</b>G1馬</span></div>
+  <div class="toolbar">
+    <input type="search" id="q" placeholder="馬名・父・母・勝鞍で検索" value="${esc(S.q)}" aria-label="検索">
+    <select id="sexSel" aria-label="性別"><option value="all">牡牝すべて</option>${["牡","牝","セ"].map(s=>`<option ${S.sex===s?"selected":""}>${s}</option>`).join("")}</select>
+    <select id="sortSel" aria-label="並び順">
+      <option value="yearDesc" ${S.sort==="yearDesc"?"selected":""}>生年が新しい順</option>
+      <option value="yearAsc" ${S.sort==="yearAsc"?"selected":""}>生年が古い順</option>
+      <option value="name" ${S.sort==="name"?"selected":""}>馬名順</option>
+      <option value="wins" ${S.sort==="wins"?"selected":""}>勝利数順</option>
+      <option value="prize" ${S.sort==="prize"?"selected":""}>獲得賞金順</option>
+    </select>
+  </div>
+  <div class="toolbar chips">${stOpts.map(([v,l])=>`<button class="chip" data-st="${esc(v)}" aria-pressed="${S.st===v}">${l}</button>`).join("")}</div>
+  <div class="list">${rows.length? rows.map(h=>`
+    <button class="row" data-open="${esc(h.id)}">
+      <span class="sx ${sxClass(h.sex)}">${esc(h.sex||"?")}</span>
+      <div style="min-width:0"><div class="r-name">${esc(nameOf(h))}<small>${esc(h.year||"")}${h.color?" "+esc(h.color):""}</small></div>
+        <div class="r-ped">父 ${esc(sireLabel(h)||"—")} ／ 母 ${esc(damLabel(h)||"—")}${damSireLabel(h)?`（母父 ${esc(damSireLabel(h))}）`:""}</div></div>
+      <div class="r-abil abil-mini" aria-label="能力">${ownBred(h)
+        ? [...P_TOP,...P_SURF].map(a=>{const g=(h.params||{})[a]; return `<span title="${esc(a)}"${a==="芝"?' class="surf"':""} data-g="${esc(g||"")}">${esc(g||"·")}</span>`}).join("")+(h.salePrice?`<span class="sale-mini" title="当歳売却価格">${esc(yen(h.salePrice))}</span>`:"")
+        : ab.map(a=>{const g=(h.abil||{})[a]; return `<span title="${esc(a)}" data-g="${esc(g||"")}">${esc(g||"·")}</span>`}).join("")}</div>
+      <div class="r-rec">${esc(recText(h)||"未出走")}${h.prize?` · ${Number(h.prize).toLocaleString()}万円`:""}<span class="wins">${winsSorted(h).slice(0,2).map(w=>`<span class="${isG1(w)?"g1":""}">${esc(w)}</span>`).join("、")}</span></div>
+      <span class="pill ${h.status==="現役"||h.status==="繁殖牝馬"||h.status==="種牡馬"?"on":""}">${esc(h.status||"—")}</span>
+    </button>`).join("") : `<div class="empty">${list.length?"条件に合う馬がいません。":"まだ馬が登録されていません。右下の「＋ 繁殖牝馬」で牧場の繁殖牝馬を登録し、仔馬が生まれたら「＋ 仔馬を登録」で追加してください。"}</div>`}
+  </div>`;
+}
+
+/* ---------- 牝系図 ---------- */
+const ZOOM_SVG = `<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="7" cy="7" r="4.5"/><path d="M10.4 10.4 14 14M7 5v4M5 7h4"/></svg>`;
+function famNode(h,showMales,depth){
+  const ks = kids(h.id).filter(k=>showMales || k.sex==="牝");
+  const g1 = hasG1(h);
+  const wins = winsSorted(h).slice(0,3);
+  const zoom = depth>0 && h.sex==="牝" && ks.length;
+  return `<li><div class="fnrow"><button class="fn" data-open="${esc(h.id)}">
+      <span class="fn-year">${esc(h.year||"")}</span>
+      <span class="sx sm ${sxClass(h.sex)}">${esc(h.sex||"?")}</span>
+      <span class="fn-name ${h.sex==="牝"?"f":""} ${g1?"g1":""}">${esc(nameOf(h))}</span>
+      <span class="fn-sire">父 ${esc(sireLabel(h)||"—")}</span>
+      ${recText(h)?`<span class="fn-rec">${esc(recText(h))}</span>`:""}
+      ${wins.length?`<span class="fn-wins">${wins.map(w=>`<span class="${isG1(w)?"g1":""}">${esc(w)}</span>`).join("、")}</span>`:""}
+    </button>${zoom?`<button class="fzoom" data-focus="${esc(h.id)}" aria-label="${esc(nameOf(h))}を起点に表示" title="ここを起点に表示">${ZOOM_SVG}</button>`:""}</div>${ks.length&&depth<20?`<ul>${ks.map(k=>famNode(k,showMales,depth+1)).join("")}</ul>`:""}</li>`;
+}
+function viewFamily(){
+  const rs = roots();
+  if(!rs.length) return `<div class="empty" style="margin-top:20px">牝系図は、母が未登録の牝馬（基礎牝馬）を起点に描きます。まず「＋ 繁殖牝馬」で牧場の繁殖牝馬を登録してください。</div>`;
+  let focus = S.famFocus ? get(S.famFocus) : null;
+  if(focus && !get(focus.damId)){ S.famRoot=focus.id; S.famFocus=null; focus=null; }
+  const chain=[]; if(focus){ let d=get(focus.damId), n=0; while(d && n<40){ chain.unshift(d); d=get(d.damId); n++; } }
+  const selRoot = focus ? chain[0].id : S.famRoot;
+  const shown = focus ? [focus] : (S.famRoot==="all" ? rs : rs.filter(r=>r.id===S.famRoot));
+  const crumbs = focus ? `<nav class="crumbs" aria-label="牙系のたどり">${chain.map((a,i)=>`<button type="button" data-focus="${esc(a.id)}">${esc(nameOf(a))}${i===0?"系":""}</button><span aria-hidden="true">›</span>`).join("")}<b>${esc(nameOf(focus))}</b></nav>` : "";
+  return `<div class="toolbar">
+      <select id="famSel" aria-label="基礎牝馬"><option value="all">すべての牝系</option>${rs.map(r=>`<option value="${esc(r.id)}" ${selRoot===r.id?"selected":""}>${esc(nameOf(r))}系</option>`).join("")}</select>
+      <button class="chip" id="famMales" aria-pressed="${S.famMales}">牡馬も表示</button>
+    </div>${crumbs}
+    <div class="family">${(shown.length?shown:rs).map(r=>{
+      const ds = descendants(r.id);
+      const g1n = [r,...ds].filter(hasG1).length;
+      return `<section class="fam-card">
+        <div class="fam-head"><h2>${esc(nameOf(r))}${focus?"からの牝系":"系"}</h2><span class="meta">子孫 ${ds.length}頭 ・ 牝 ${ds.filter(d=>d.sex==="牝").length}頭 ・ G1馬 ${g1n}頭</span></div>
+        <div class="fam-root-ped">${focus?"":"基礎牝馬 "}${esc(nameOf(r))}（${esc(r.year||"?")}年 父 ${esc(sireLabel(r)||"—")}　母 ${esc(damLabel(r)||"—")}${damSireLabel(r)?`・母父 ${esc(damSireLabel(r))}`:""}）</div>
+        <ul class="tree">${famNode(r,S.famMales,0)}</ul>
+      </section>`;}).join("")}</div>`;
+}
+
+/* ---------- 種牡馬 ---------- */
+function viewSires(){
+  const q = S.sireQ;
+  let ms = masterSires().filter(s=>(S.showHidden||!s.hidden) && (S.sireRegion==="all"||s.region===S.sireRegion) && (!q || [s.name,s.sireName,s.damSireName,s.line,s.majorLine].join(" ").toLowerCase().includes(q.toLowerCase())));
+  const cmp = {name:(a,b)=>a.name.localeCompare(b.name,"ja"), fee:(a,b)=>priceNum(b.fee)-priceNum(a.fee), kids:(a,b)=>sireKids(b.id).length-sireKids(a.id).length}[S.sireSort];
+  ms.sort(cmp);
+  const ownSt = own().filter(h=>h.sex==="牡" && h.status==="種牡馬");
+  const row = (s,isOwn)=>{
+    const n = sireKids(s.id).length;
+    return `<button class="row sire-row ${s.hidden?"hidden":""}" data-open="${esc(s.id)}">
+      <div class="r-name">${esc(s.name)}${s.mark?`<small title="掲載元で※印の付いた馬">※</small>`:""}${isOwn?`<small>自家生産</small>`:""}${s.region==="海外"?`<small>海外</small>`:""}${s.fee?`<small>${esc(s.fee)}</small>`:""}</div>
+      <div class="r-ped">父 ${esc(isOwn?sireLabel(s):s.sireName||"—")} ／ 母父 ${esc(isOwn?damSireLabel(s):s.damSireName||"—")}${s.dist?`<br>${esc(s.dist)} ・ ${esc(s.growth||"")}`:""}</div>
+      <div class="lines">${esc(lineOf(s)||"—")}<br>${esc(majorOf(s)||"")}</div>
+      <span class="pill ${n?"on":""}">産駒 ${n}</span>
+    </button>`;
+  };
+  return `<div class="toolbar">
+    <input type="search" id="sireQ" placeholder="種牡馬名・父・系統で検索" value="${esc(q)}" aria-label="種牡馬を検索">
+    <select id="sireRegion" aria-label="地域"><option value="all">国内・海外</option><option ${S.sireRegion==="国内"?"selected":""}>国内</option><option ${S.sireRegion==="海外"?"selected":""}>海外</option></select>
+    <select id="sireSort" aria-label="並び順"><option value="name">名前順</option><option value="fee" ${S.sireSort==="fee"?"selected":""}>種付け料が高い順</option><option value="kids" ${S.sireSort==="kids"?"selected":""}>産駒が多い順</option></select>
+  </div>
+  <div class="toolbar"><button class="chip" id="showHidden" aria-pressed="${S.showHidden}">非表示の馬も出す</button>
+    <button class="btn small" id="addSire">＋ 種牡馬を追加</button></div>
+  ${ownSt.length?`<h3 class="lbl" style="margin:18px 0 0">自家生産の種牡馬</h3><div class="list">${ownSt.map(s=>row(s,true)).join("")}</div>`:""}
+  <h3 class="lbl" style="margin:18px 0 0">種牡馬（${ms.length}頭）</h3>
+  <div class="list">${ms.length?ms.map(s=>row(s,false)).join(""):`<div class="empty">${S.cat.size?"該当する種牡馬がいません。":"種牡馬データを読み込んでいます。"}</div>`}</div>
+  <p class="hint" style="margin-top:10px">ゲームの種牡馬データは <a href="${SRC}derbystallion2-japan-stallion-list/" target="_blank" rel="noopener">アルゲストのダビスタ2攻略</a> の一覧をもとにしています。</p>`;
+}
+
+/* ---------- 繁殖牝馬（ゲーム内の購入候補） ---------- */
+function viewMares(){
+  const q=S.mareQ.toLowerCase();
+  const owned=new Set(own().map(h=>h.catId).filter(Boolean));
+  let ms=[...S.mares.values()].filter(m=>(S.mareLine==="all"||m.majorLine===S.mareLine) && (!q || [m.name,m.sireName,m.damSireName,m.line,m.majorLine].join(" ").toLowerCase().includes(q)));
+  const byG = k => (a,b)=>gradeRank(a.abil[k])-gradeRank(b.abil[k]) || num(b.abil[k])-num(a.abil[k]);
+  const cmp = {price:(a,b)=>priceNum(b.price)-priceNum(a.price), cheap:(a,b)=>priceNum(a.price)-priceNum(b.price), spd:byG("スピード"), sta:byG("スタミナ"), name:(a,b)=>a.name.localeCompare(b.name,"ja")}[S.mareSort];
+  ms.sort(cmp);
+  const lines=[...new Set([...S.mares.values()].map(m=>m.majorLine).filter(Boolean))];
+  return `<div class="toolbar">
+    <input type="search" id="mareQ" placeholder="牝馬名・父・母父で検索" value="${esc(S.mareQ)}" aria-label="繁殖牝馬を検索">
+    <select id="mareLine" aria-label="大系統"><option value="all">大系統すべて</option>${lines.map(l=>`<option ${S.mareLine===l?"selected":""}>${esc(l)}</option>`).join("")}</select>
+    <select id="mareSort" aria-label="並び順">${[["price","価格が高い順"],["cheap","価格が安い順"],["spd","スピード順"],["sta","スタミナ順"],["name","名前順"]].map(([v,l])=>`<option value="${v}" ${S.mareSort===v?"selected":""}>${l}</option>`).join("")}</select>
+  </div>
+  <h3 class="lbl" style="margin:18px 0 0">ゲーム内の繁殖牝馬（${ms.length}頭）</h3>
+  <div class="list">${ms.length?ms.map(m=>`<button class="row mare-row" data-mare="${esc(m.id)}">
+      <div style="min-width:0"><div class="r-name">${esc(m.name)}<small>${esc(m.price)}</small>${owned.has(m.id)?`<small class="g1">牧場にいます</small>`:""}</div>
+        <div class="r-ped">父 ${esc(m.sireName||"—")} ／ 母父 ${esc(m.damSireName||"—")}</div></div>
+      <div class="r-abil abil-mini">${["スピード","スタミナ","勝負根性","気性","体質"].map(k=>`<span title="${k} ${esc(m.abil[k]||"")}" data-g="${esc(gradeOf(m.abil[k]))}">${esc(gradeOf(m.abil[k])||"·")}</span>`).join("")}<span title="ダート">${esc(m.dirt||"")}</span></div>
+      <div class="lines">${esc(m.line||"")}<br>${esc(m.majorLine||"")}</div>
+    </button>`).join(""):`<div class="empty">${S.mares.size?"該当する牝馬がいません。":"繁殖牝馬データを読み込んでいます。"}</div>`}</div>
+  <p class="hint" style="margin-top:10px">データは <a href="${SRC}derbystallion2-broodmare/" target="_blank" rel="noopener">アルゲストのダビスタ2繁殖牝馬一覧</a> をもとにしています。馬を選ぶと、牧場への登録ボタンが出ます。</p>`;
+}
+const num = v => { const m=/（(\d+)）/.exec(v||""); return m?+m[1]:0; };
+function mareDetail(m){
+  const sire=findSireByName(m.sireName);
+  const owned=own().filter(h=>h.catId===m.id);
+  return `<div class="sheet-head"><h2>${esc(m.name)}</h2><button class="x" aria-label="閉じる">×</button></div>
+    <div class="d-meta"><span class="sx f">牝</span><span class="pill on">${esc(m.price)}</span>${m.color?`<span class="pill">${esc(m.color)}</span>`:""}${m.buyNote?`<span class="pill">${esc(m.buyNote)}</span>`:""}</div>
+    <table class="ped" aria-label="血統表"><tbody>
+      <tr><td class="p1" rowspan="2"><span class="k">父</span>${sire?`<a href="#" data-open="${esc(sire.id)}" style="color:inherit">${esc(m.sireName)}</a>`:esc(m.sireName||"—")}</td><td><span class="k">父の父</span>${esc(sire&&sire.sireName||"—")}</td></tr>
+      <tr><td><span class="k">父の母父</span>${esc(sire&&sire.damSireName||"—")}</td></tr>
+      <tr><td class="p1" rowspan="2"><span class="k">母</span>${esc(m.damName||"—")}</td><td><span class="k">母父</span>${esc(m.damSireName||"—")}</td></tr>
+      <tr><td><span class="k">母の母</span>—</td></tr>
+    </tbody></table>
+    <p class="hint" style="margin:6px 0 0">系統：${esc(m.line||"—")}（${esc(m.majorLine||"—")}）</p>
+    <div class="sec"><h3>能力</h3><div class="kv">${Object.entries(m.abil).map(([k,v])=>`<div><span class="k">${esc(k)}</span><span class="v" data-g="${esc(gradeOf(v))}">${esc(v)}</span></div>`).join("")}<div><span class="k">ダート</span><span class="v">${esc(m.dirt||"—")}</span></div></div></div>
+    ${owned.length?`<div class="sec"><h3>牧場に登録済み</h3><div class="mini-list">${owned.map(h=>`<button data-open="${esc(h.id)}"><b>${esc(nameOf(h))}</b><span class="hint">${esc(h.status||"")}</span></button>`).join("")}</div></div>`:""}
+    <div class="actions"><button class="btn primary" id="buyMare">＋ 牧場の繁殖牝馬として登録</button>${m.src?`<a class="btn" href="${esc(m.src)}" target="_blank" rel="noopener">掲載ページ</a>`:""}</div>`;
+}
+function presetFromCatalog(m){
+  const abil={}, abilNum={};
+  for(const [k,v] of Object.entries(m.abil||{})){ abil[k]=gradeOf(v); if(num(v)) abilNum[k]=num(v); }
+  return {origin:"導入",sex:"牝",status:"繁殖牝馬",name:m.name,catId:m.id,sireName:m.sireName,damName:m.damName,damSireName:m.damSireName,color:m.color,abil,abilNum,dirt:m.dirt,year:null};
+}
+
+function viewSyncSettings(){
+  return `<section class="panel"><h2>端末間同期</h2><p>保管庫：${esc(REPO)}（非公開）</p>
+    ${S.token?'<p>専用の鍵で接続しています。</p><button class="btn" id="disconnectSync">接続解除</button>':
+      '<label class="fld"><span>専用の鍵</span><input id="syncToken" type="password" autocomplete="off" autocapitalize="none" spellcheck="false"></label><label class="fld"><span><input id="syncRemember" type="checkbox"> この端末のブラウザに鍵を保存する</span></label><p>共有端末では保存しないでください。同じサイトの他のアプリからもブラウザ内の鍵を読める場合があります。鍵は牝系ノート専用のものを使います。</p><button class="btn primary" id="connectSync">接続する</button>'}
+    <p>変更は端末に保存してから同期します。両端末で異なる変更があれば停止して双方を保持します。</p>
+    <div id="syncFeedback" class="hint"></div></section>`;
+}
+function bindSync(){
+  const n=$("#syncNow");if(n)n.onclick=()=>void syncNow();
+  const go=$("#syncSetup");if(go)go.onclick=()=>{S.tab="settings";render();};
+  const c=$("#connectSync");if(c)c.onclick=async()=>{
+    const token=$("#syncToken").value.trim(),remember=$("#syncRemember").checked;
+    $("#syncToken").value="";c.disabled=true;
+    try{await connectToken(token,remember);}catch(e){$("#syncFeedback").textContent=dbErr(e);c.disabled=false;}
+  };
+  const d=$("#disconnectSync");if(d)d.onclick=disconnectToken;
+}
+/* ---------- 設定 ---------- */
+function viewSettings(){
+  const st=S.settings, nSample=own().filter(h=>h.sample).length;
+  return `
+  ${viewSyncSettings()}
+  <section class="panel"><h2>牧場</h2>
+    <div class="grid2">
+      <label class="fld"><span>牧場名</span><input type="text" id="s-farm" value="${esc(st.farmName)}"></label>
+      <label class="fld"><span>ゲーム内の現在の年</span><input type="text" id="s-year" value="${esc(st.currentYear)}" inputmode="numeric" autocomplete="off"></label>
+    </div>
+    <p>現在の年は、仔馬を登録するときの生年の初期値になります。年が進んだらここを更新してください。</p>
+  </section>
+  <section class="panel"><h2>導入馬（基礎牝馬など）の能力の項目</h2>
+    <label class="fld"><span>項目（カンマ区切り）</span><input type="text" id="s-abil" value="${esc(st.abilities.join(","))}"></label>
+    <label class="fld"><span>評価の段階（カンマ区切り・高い順）</span><input type="text" id="s-grades" value="${esc(st.grades.join(","))}"></label>
+    <p>繁殖牝馬リストから登録した馬など、導入馬に使う項目です。自家生産馬はゲームの馬詳細画面と同じ項目（スピード〜反応）で固定です。項目名を変えると、前の名前で入れた値は表示されなくなります。</p>
+  </section>
+  <div style="margin-top:12px"><button class="btn primary" id="s-save">設定を保存</button></div>
+  <section class="panel"><h2>バックアップ</h2>
+    <p>すべての馬と設定をJSONファイルに書き出します。読み込むと同じIDの馬は上書きされ、それ以外は追加されます。</p>
+    <div class="toolbar" style="margin:0"><button class="btn" id="exp">JSONで書き出す</button>
+      <label class="btn" for="impFile">JSONを読み込む</label><input type="file" id="impFile" accept="application/json,.json" hidden></div>
+    <div id="impMsg" class="hint"></div>
+  </section>
+  ${nSample?`<section class="panel"><h2>サンプルデータ</h2><p>動作確認用のサンプル馬が${nSample}頭入っています。</p>
+    <div><button class="btn danger" id="delSample">サンプルを削除する</button></div><div id="sampleMsg" class="hint"></div></section>`:""}`;
+}
+
+/* ---------- bindings ---------- */
+// 日本語入力の変換中は再描画しない（変換が途切れるため）
+function liveSearch(sel,setter){
+  const el=$(sel); if(!el) return;
+  const apply=()=>{ setter(el.value); const pos=el.selectionStart; render(); const n=$(sel); if(n){ n.focus(); n.setSelectionRange(pos,pos); } };
+  el.addEventListener("input",e=>{ if(!e.isComposing) apply(); });
+  el.addEventListener("compositionend",apply);
+}
+function bindView(){
+  const m=$("#main");
+  m.querySelectorAll("[data-open]").forEach(b=>b.addEventListener("click",()=>openSheet({type:"detail",id:b.dataset.open})));
+  liveSearch("#q",v=>S.q=v);
+  const sx=$("#sexSel"); if(sx) sx.onchange=()=>{S.sex=sx.value;render();};
+  const so=$("#sortSel"); if(so) so.onchange=()=>{S.sort=so.value;render();};
+  m.querySelectorAll("[data-st]").forEach(b=>b.onclick=()=>{S.st=b.dataset.st;render();});
+  const fs=$("#famSel"); if(fs) fs.onchange=()=>{S.famRoot=fs.value;S.famFocus=null;render();};
+  m.querySelectorAll("[data-focus]").forEach(b=>b.onclick=()=>{ const t=get(b.dataset.focus); if(!t) return; if(get(t.damId)) S.famFocus=t.id; else { S.famRoot=t.id; S.famFocus=null; } render(); window.scrollTo(0,0); });
+  const fm=$("#famMales"); if(fm) fm.onclick=()=>{S.famMales=!S.famMales;render();};
+  liveSearch("#sireQ",v=>S.sireQ=v);
+  liveSearch("#mareQ",v=>S.mareQ=v);
+  [["#sireRegion","sireRegion"],["#sireSort","sireSort"],["#mareLine","mareLine"],["#mareSort","mareSort"]].forEach(([sel,k])=>{ const el=$(sel); if(el) el.onchange=()=>{S[k]=el.value;render();}; });
+  m.querySelectorAll("[data-mare]").forEach(b=>b.addEventListener("click",()=>openSheet({type:"mare",id:b.dataset.mare})));
+  const sh=$("#showHidden"); if(sh) sh.onclick=()=>{S.showHidden=!S.showHidden;render();};
+  const as=$("#addSire"); if(as) as.onclick=()=>openSheet({type:"sireForm"});
+  const ss=$("#s-save"); if(ss) ss.onclick=async()=>{
+    const ab=$("#s-abil").value.split(/[,、]/).map(s=>s.trim()).filter(Boolean);
+    const gr=$("#s-grades").value.split(/[,、]/).map(s=>s.trim()).filter(Boolean);
+    try{ await saveSettings({farmName:$("#s-farm").value.trim()||"マイ牧場",currentYear:toInt($("#s-year").value)||DEF.currentYear,abilities:ab.length?ab:DEF.abilities,grades:gr.length?gr:DEF.grades}); toast("設定を保存しました"); }
+    catch(e){ toast(dbErr(e)); }
+  };
+  const ex=$("#exp"); if(ex) ex.onclick=exportJson;
+  const imf=$("#impFile"); if(imf) imf.onchange=()=>importJson(imf.files[0]);
+  const ds=$("#delSample"); if(ds) ds.onclick=async()=>{
+    if(ds.dataset.armed!=="1"){ ds.dataset.armed="1"; ds.textContent="もう一度押すと削除します"; return; }
+    ds.disabled=true;
+    for(const h of own().filter(h=>h.sample)){ try{ await deleteHorse(h.id);}catch(e){} }
+    toast("サンプルを削除しました");
+  };
+}
+document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>{S.tab=b.dataset.tab;render();window.scrollTo(0,0);});
+$("#fabFoal").onclick=()=>openSheet({type:"form",preset:{origin:"自家生産"}});
+$("#fabMare").onclick=()=>openSheet({type:"form",preset:{origin:"導入",sex:"牝",status:"繁殖牝馬",year:null}});
+
+/* ---------- export / import ---------- */
+async function exportJson(){
+  const data=JSON.stringify({...payload(),exportedAt:new Date().toISOString()},null,1);
+  const url=URL.createObjectURL(new Blob([data],{type:"application/json"}));
+  const a=document.createElement("a"); a.href=url;
+  a.download="牝系ノート_"+new Date().toISOString().slice(0,10)+".json";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),30000);
+}
+function mergeImport(obj){
+  const imported=decode(obj);
+  const horses=new Map([...S.horses,...imported.horses]);
+  commit(horses,imported.settings);
+  return imported.horses.size;
+}
+async function importJson(file){
+  if(!file) return;
+  try{
+    if(file.size>20*1024*1024) reject("ファイルが大きすぎます。");
+    const obj=JSON.parse(await file.text());
+    const n=mergeImport(obj);
+    $("#impMsg").textContent=n+"頭を読み込みました。";
+    toast(n+"頭を読み込みました。");
+  }catch(e){$("#impMsg").textContent="読み込めませんでした。 "+dbErr(e);}
+}
+
+/* ---------- sheet ---------- */
+function openSheet(s){ if((S.viewOnly||S.syncBusy||!S.catalogs) && (s.type==="form"||s.type==="sireForm")) return; S.sheet=s; renderSheet(); }
+function closeSheet(){ S.sheet=null; $("#sheetRoot").innerHTML=""; if(S.dirty)scheduleSync(); }
+document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&S.sheet) closeSheet(); });
+function renderSheet(){
+  const root=$("#sheetRoot");
+  const s=S.sheet; if(!s){ root.innerHTML=""; return; }
+  let inner="";
+  if(s.type==="detail"){ const h=get(s.id); if(!h){ closeSheet(); return; } inner = h.cat==="sire"? sireDetail(h) : horseDetail(h); }
+  else if(s.type==="mare"){ const mm=S.mares.get(s.id); if(!mm){ closeSheet(); return; } inner = mareDetail(mm); }
+  else if(s.type==="form") inner = horseForm(s);
+  else inner = sireForm(s);
+  const keepScroll = root.querySelector(".sheet")?.scrollTop||0;
+  root.innerHTML = `<div class="scrim" id="scrim"></div><aside class="sheet" role="dialog" aria-modal="true">${inner}</aside>`;
+  if(s.type==="detail") root.querySelector(".sheet").scrollTop=keepScroll;
+  $("#scrim").onclick=closeSheet;
+  root.querySelectorAll(".x").forEach(b=>b.onclick=closeSheet);
+  root.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>openSheet({type:"detail",id:b.dataset.open}));
+  if(s.type==="detail") bindDetail(get(s.id));
+  else if(s.type==="mare"){ root.querySelectorAll("a[data-open]").forEach(a=>a.onclick=e=>{e.preventDefault();openSheet({type:"detail",id:a.dataset.open});}); $("#buyMare").onclick=()=>openSheet({type:"form",preset:presetFromCatalog(S.mares.get(s.id))}); }
+  else if(s.type==="form") bindHorseForm(s);
+  else bindSireForm(s);
+}
+
+/* ---------- detail ---------- */
+function paramView(h){
+  const p=h.params||{}; const cell=k=>`<div><span class="k">${esc(k)}</span><span class="v" data-g="${esc(p[k]||"")}">${esc(p[k]||"—")}</span></div>`;
+  return `<div class="sec"><h3>能力</h3><div class="pgrid ptop">${[...P_TOP,...P_SURF].map(cell).join("")}<div class="sale"><span class="k">当歳売却</span><span class="v">${esc(yen(h.salePrice))}</span></div></div></div>
+    <div class="sec"><h3>適性</h3><div class="pgrid">
+      <div><span class="k">距離</span><span class="v">${esc(h.dist||"—")}</span></div>
+      <div><span class="k">成長</span><span class="v">${esc(h.growth||"—")}</span></div>
+      ${P_GRID.map(cell).join("")}</div></div>`;
+}
+function horseDetail(h){
+  const sire=sireOf(h), dam=get(h.damId);
+  const ss = sire ? (sire.cat==="sire"? sire.sireName : sireLabel(sire)) : "";
+  const sds = sire ? (sire.cat==="sire"? sire.damSireName : damSireLabel(sire)) : "";
+  const ds = damSireLabel(h);
+  const dd = dam ? damLabel(dam) : "";
+  const ks = kids(h.id), sibs = h.damId? kids(h.damId).filter(k=>k.id!==h.id):[];
+  const an = h.abilNum||{};
+  const abil = S.settings.abilities.map(a=>`<div><span class="k">${esc(a)}</span><span class="v" data-g="${esc((h.abil||{})[a]||"")}">${esc((h.abil||{})[a]||"—")}${an[a]?`<small class="hint">（${an[a]}）</small>`:""}</span></div>`).join("");
+  const traits = [["成長",h.growth],["距離適性",h.dist],["ダート",h.dirt]].map(([k,v])=>`<div><span class="k">${k}</span><span class="v">${esc(v||"—")}</span></div>`).join("");
+  const line = lineOf(h);
+  const miniRow = k=>`<button data-open="${esc(k.id)}"><span class="sx sm ${sxClass(k.sex)}">${esc(k.sex)}</span><b>${esc(nameOf(k))}</b><span class="hint">${esc(k.year||"")} 父 ${esc(sireLabel(k)||"—")}</span><span class="hint">${esc(recText(k))}</span>${hasG1(k)?`<span class="g1tag">G1</span>`:""}</button>`;
+  return `<div class="sheet-head"><h2>${esc(nameOf(h))}</h2><button class="x" aria-label="閉じる">×</button></div>
+    <div class="d-meta"><span class="sx ${sxClass(h.sex)}">${esc(h.sex||"?")}</span><span class="pill">${esc(h.year||"?")}年生</span>${h.color?`<span class="pill">${esc(h.color)}</span>`:""}<span class="pill on">${esc(h.status||"—")}</span><span class="pill">${esc(h.origin||"自家生産")}</span>${h.sample?`<span class="pill">サンプル</span>`:""}</div>
+    <table class="ped" aria-label="血統表"><tbody>
+      <tr><td class="p1" rowspan="2"><span class="k">父</span>${sire?`<a href="#" data-open="${esc(sire.id)}" style="color:inherit">${esc(nameOf(sire))}</a>`:esc(h.sireName||"—")}</td><td><span class="k">父の父</span>${esc(ss||"—")}</td></tr>
+      <tr><td><span class="k">父の母父</span>${esc(sds||"—")}</td></tr>
+      <tr><td class="p1" rowspan="2"><span class="k">母</span>${dam?`<a href="#" data-open="${esc(dam.id)}" style="color:inherit">${esc(nameOf(dam))}</a>`:esc(h.damName||"—")}</td><td><span class="k">母父</span>${esc(ds||"—")}</td></tr>
+      <tr><td><span class="k">母の母</span>${esc(dd||"—")}</td></tr>
+    </tbody></table>
+    ${h.catId&&S.mares.get(h.catId)?`<p class="hint" style="margin:6px 0 0">ゲーム内の繁殖牝馬「${esc(S.mares.get(h.catId).name)}」（${esc(S.mares.get(h.catId).line||"")}）</p>`:""}
+    ${line?`<p class="hint" style="margin:6px 0 0">父系：${esc(line)}${majorOf(h)?`（${esc(majorOf(h))}）`:""}</p>`:""}
+    ${ownBred(h)?paramView(h):`<div class="sec"><h3>能力</h3><div class="kv">${abil}</div></div>
+    <div class="sec"><h3>適性</h3><div class="kv">${traits}</div></div>`}
+    <div class="sec"><h3>成績</h3><div class="kv">
+      <div><span class="k">戦績</span><span class="v">${esc(recText(h)||"未出走")}</span></div>
+      <div><span class="k">獲得賞金</span><span class="v">${h.prize?Number(h.prize).toLocaleString()+"万円":"—"}</span></div></div>
+      ${(h.bigWins||[]).length?`<div class="tags" style="margin-top:8px">${winsSorted(h).map(w=>`<span class="tag ${isG1(w)?"g1":""}" style="padding-right:10px">${esc(w)}</span>`).join("")}</div>`:""}
+    </div>
+    ${h.notes?`<div class="sec"><h3>メモ</h3><div class="note">${esc(h.notes)}</div></div>`:""}
+    ${h.sex==="牝"?`<div class="sec"><h3>産駒（${ks.length}頭）</h3>${ks.length?`<div class="mini-list">${ks.map(miniRow).join("")}</div>`:`<p class="hint">まだ産駒がいません。</p>`}
+      <div style="margin-top:8px"><button class="btn primary" id="addKid">＋ この馬の仔を登録</button>${ks.length?` <button class="btn" id="famHere">この馬からの牝系図</button>`:""}</div></div>`:""}
+    ${h.sex!=="牝"&&h.status==="種牡馬"?`<div class="sec"><h3>産駒（${sireKids(h.id).length}頭）</h3><div class="mini-list">${sireKids(h.id).map(miniRow).join("")||`<p class="hint" style="padding:8px">まだ産駒がいません。</p>`}</div></div>`:""}
+    ${sibs.length?`<div class="sec"><h3>きょうだい（同じ母）</h3><div class="mini-list">${sibs.map(miniRow).join("")}</div></div>`:""}
+    <div class="actions"><button class="btn primary" id="edit">編集</button><button class="btn danger" id="del">削除</button><span class="hint" id="delMsg"></span></div>`;
+}
+function sireDetail(h){
+  const ks = sireKids(h.id);
+  return `<div class="sheet-head"><h2>${esc(h.name)}</h2><button class="x" aria-label="閉じる">×</button></div>
+    <div class="d-meta"><span class="pill on">種牡馬</span>${h.fee?`<span class="pill on">種付け料 ${esc(h.fee)}</span>`:""}${h.region?`<span class="pill">${esc(h.region)}</span>`:""}${h.color?`<span class="pill">${esc(h.color)}</span>`:""}${h.mark?`<span class="pill" title="掲載元で※印の付いた馬">※</span>`:""}${h.hidden?`<span class="pill">候補に出さない</span>`:""}</div>
+    <table class="ped" aria-label="血統"><tbody>
+      <tr><td class="p1"><span class="k">父</span>${esc(h.sireName||"—")}</td><td><span class="k">母</span>${esc(h.damName||"—")}</td></tr>
+      <tr><td><span class="k">母父</span>${esc(h.damSireName||"—")}</td><td><span class="k">系統</span>${esc(h.line||"—")}（${esc(h.majorLine||"—")}）</td></tr>
+    </tbody></table>
+    ${h.stats||h.dist?`<div class="sec"><h3>能力</h3><div class="kv">${h.dist?`<div><span class="k">距離</span><span class="v">${esc(h.dist)}</span></div>`:""}${h.growth?`<div><span class="k">成長</span><span class="v">${esc(h.growth)}</span></div>`:""}${Object.entries(h.stats||{}).filter(([k,v])=>v).map(([k,v])=>`<div><span class="k">${esc(k)}</span><span class="v" data-g="${esc(v)}">${esc(v)}</span></div>`).join("")}</div></div>`:""}
+    ${h.notes?`<div class="sec"><h3>メモ</h3><div class="note">${esc(h.notes)}</div></div>`:""}
+    <div class="sec"><h3>自分の牧場の産駒（${ks.length}頭）</h3>${ks.length?`<div class="mini-list">${ks.map(k=>`<button data-open="${esc(k.id)}"><span class="sx sm ${sxClass(k.sex)}">${esc(k.sex)}</span><b>${esc(nameOf(k))}</b><span class="hint">${esc(k.year||"")} 母 ${esc(damLabel(k)||"—")}</span><span class="hint">${esc(recText(k))}</span>${hasG1(k)?`<span class="g1tag">G1</span>`:""}</button>`).join("")}</div>`:`<p class="hint">まだ産駒がいません。</p>`}</div>
+    <div class="actions"><button class="btn primary" id="edit">編集</button><button class="btn" id="hide">${h.hidden?"候補に戻す":"候補に出さない"}</button>${S.cat.has(h.id)?(h.src?`<a class="btn" href="${esc(h.src)}" target="_blank" rel="noopener">掲載ページ</a>`:""):`<button class="btn danger" id="del">削除</button>`}<span class="hint" id="delMsg"></span></div>`;
+}
+function bindDetail(h){
+  const root=$("#sheetRoot");
+  root.querySelectorAll("a[data-open]").forEach(a=>a.onclick=e=>{e.preventDefault();openSheet({type:"detail",id:a.dataset.open});});
+  $("#edit").onclick=()=>openSheet({type:h.cat==="sire"?"sireForm":"form",id:h.id});
+  const ak=$("#addKid"); if(ak) ak.onclick=()=>openSheet({type:"form",preset:{origin:"自家生産",damId:h.id}});
+  const fh=$("#famHere"); if(fh) fh.onclick=()=>{ if(get(h.damId)) S.famFocus=h.id; else { S.famRoot=h.id; S.famFocus=null; } S.tab="family"; closeSheet(); render(); window.scrollTo(0,0); };
+  const hd=$("#hide"); if(hd) hd.onclick=async()=>{ try{ await saveHorse(h.id,{...h,hidden:!h.hidden}); toast(h.hidden?"候補に戻しました":"候補から外しました"); }catch(e){toast(dbErr(e));} };
+  const del=$("#del");
+  if(del) del.onclick=async()=>{
+    if(del.dataset.armed!=="1"){
+      del.dataset.armed="1"; del.textContent="本当に削除する";
+      const n = kids(h.id).length + (h.cat==="sire"||h.status==="種牡馬"? sireKids(h.id).length:0);
+      $("#delMsg").textContent = n? `産駒${n}頭の血統欄には名前だけが残ります。`:"元に戻せません。";
+      return;
+    }
+    try{ await deleteHorse(h.id); closeSheet(); toast("削除しました"); }catch(e){ toast(dbErr(e)); }
+  };
+}
+
+/* ---------- 入力候補（オートコンプリート） ---------- */
+// ひらがな→カタカナ、全角半角・大文字小文字・空白や「・」を無視して比べる
+const kana = s => String(s||"").normalize("NFKC").replace(/[ぁ-ゖ]/g,c=>String.fromCharCode(c.charCodeAt(0)+0x60)).toLowerCase().replace(/[\s・※'’.\-]/g,"");
+function hl(label,q){
+  const L=String(label), nq=kana(q); if(!nq) return esc(L);
+  // 1文字ずつ正規化して位置を対応づける
+  const parts=[...L], map=[]; let norm="";
+  parts.forEach((ch,i)=>{ const k=kana(ch); for(let j=0;j<k.length;j++) map.push(i); norm+=k; });
+  const at=norm.indexOf(nq); if(at<0) return esc(L);
+  const a=map[at], b=map[at+nq.length-1];
+  return esc(parts.slice(0,a).join(""))+"<mark>"+esc(parts.slice(a,b+1).join(""))+"</mark>"+esc(parts.slice(b+1).join(""));
+}
+function attachAC(input,{items,onPick,max=40}){
+  if(!input) return;
+  const wrap=document.createElement("div"); wrap.className="ac";
+  input.parentNode.insertBefore(wrap,input); wrap.appendChild(input);
+  const ul=document.createElement("ul"); ul.className="ac-list"; ul.hidden=true; ul.setAttribute("role","listbox");
+  ul.id=input.id+"-ac"; wrap.appendChild(ul);
+  input.setAttribute("role","combobox"); input.setAttribute("aria-autocomplete","list"); input.setAttribute("aria-controls",ul.id); input.setAttribute("aria-expanded","false");
+  let cur=[], sel=-1;
+  const close=()=>{ ul.hidden=true; input.setAttribute("aria-expanded","false"); sel=-1; };
+  const pick=it=>{ input.value=it.value; if(it.id!=null) input.dataset.id=it.id; close(); onPick&&onPick(it); input.dispatchEvent(new Event("change",{bubbles:true})); };
+  const paint=()=>{
+    ul.querySelectorAll("li[data-i]").forEach(li=>li.setAttribute("aria-selected",String(+li.dataset.i===sel)));
+    const a=ul.querySelector(`li[data-i="${sel}"]`); if(a) a.scrollIntoView({block:"nearest"});
+  };
+  const open=()=>{
+    const q=kana(input.value);
+    if(!q){ close(); return; }
+    const all=items(); if(!all.length){ close(); return; } const pre=[], mid=[];
+    for(const it of all){ const k=kana(it.value)+" "+kana(it.alt||""); const i=k.indexOf(q); if(i===0) pre.push(it); else if(i>0) mid.push(it); }
+    cur=[...pre,...mid].slice(0,max); sel=cur.length?0:-1;
+    ul.innerHTML = cur.length ? cur.map((it,i)=>`<li role="option" data-i="${i}"><b>${hl(it.value,input.value)}</b>${it.sub?`<small>${esc(it.sub)}</small>`:""}</li>`).join("")
+      : `<li class="ac-none">候補がありません（このまま入力できます）</li>`;
+    ul.hidden=false; input.setAttribute("aria-expanded","true"); paint();
+  };
+  input.addEventListener("input",()=>{ delete input.dataset.id; open(); });
+  input.addEventListener("focus",()=>{ if(input.value && !input.dataset.id) open(); });
+  input.addEventListener("keydown",e=>{
+    if(e.isComposing||e.keyCode===229) return;
+    if(e.key==="ArrowDown"){ if(ul.hidden) open(); else if(cur.length){ sel=(sel+1)%cur.length; paint(); } e.preventDefault(); }
+    else if(e.key==="ArrowUp"){ if(cur.length){ sel=(sel-1+cur.length)%cur.length; paint(); } e.preventDefault(); }
+    else if(e.key==="Enter"){ if(!ul.hidden && cur[sel]){ e.preventDefault(); pick(cur[sel]); } }
+    else if(e.key==="Escape"){ if(!ul.hidden){ e.stopPropagation(); close(); } }
+  });
+  ul.addEventListener("pointerdown",e=>{ e.preventDefault(); const li=e.target.closest("li[data-i]"); if(li) pick(cur[+li.dataset.i]); });
+  input.addEventListener("blur",()=>{
+    // 候補と完全一致していれば選んだことにする
+    if(!input.dataset.id && input.value){ const q=kana(input.value); const hit=items().find(it=>kana(it.value)===q); if(hit && hit.id!=null){ input.dataset.id=hit.id; onPick&&onPick(hit); input.dispatchEvent(new Event("change",{bubbles:true})); } }
+    setTimeout(close,0);
+  });
+}
+const sireItems = () => sireOptions(false).map(s=>({value:s.name, sub:[s.cat==="own"?"自家生産":"", s.sireName?`父 ${s.sireName}`:"", lineOf(s), s.fee?`種付け料 ${s.fee}`:""].filter(Boolean).join(" ・ ")}));
+const ownMareItems = exclude => own().filter(m=>m.sex==="牝" && m.id!==exclude)
+  .sort((a,b)=>(a.status==="繁殖牝馬"?0:1)-(b.status==="繁殖牝馬"?0:1)||nameOf(a).localeCompare(nameOf(b),"ja"))
+  .map(m=>({value:nameOf(m), id:m.id, sub:[m.year?`${m.year}年`:"", `父 ${sireLabel(m)||"—"}`, m.status||""].filter(Boolean).join(" ・ ")}));
+const catMareItems = () => [...S.mares.values()].map(m=>({value:m.name, id:m.id, sub:`父 ${m.sireName||"—"} ・ 母父 ${m.damSireName||"—"} ・ ${m.price}`}));
+
+/* ---------- horse form ---------- */
+function seg(name,opts,val,allowNone){
+  return `<div class="seg" role="radiogroup">${allowNone?`<input type="radio" name="${name}" id="${name}-none" value="" ${!val?"checked":""}><label for="${name}-none">—</label>`:""}${opts.map((o,i)=>`<input type="radio" name="${name}" id="${name}-${i}" value="${esc(o)}" ${val===o?"checked":""}><label for="${name}-${i}">${esc(o)}</label>`).join("")}</div>`;
+}
+function horseForm(s){
+  const h = s.id ? {...get(s.id)} : {cat:"own",sex:"牡",status:"当歳・育成",year:S.settings.currentYear,origin:"自家生産",abil:{},bigWins:[],...(s.preset||{})};
+  if(s.id && !h.origin) h.origin = h.damId ? "自家生産" : "導入";
+  s.draft = s.draft || {bigWins:[...(h.bigWins||[])]};
+  const mares = own().filter(m=>m.sex==="牝" && m.id!==h.id);
+  const sireName = h.sireId && get(h.sireId) ? nameOf(get(h.sireId)) : (h.sireName||"");
+  const isNewFoal = !s.id && h.origin==="自家生産";
+  return `<div class="sheet-head"><h2>${s.id?"馬を編集":isNewFoal?"仔馬を登録":"繁殖牝馬・馬を登録"}</h2><button class="x" aria-label="閉じる" type="button">×</button></div>
+  <form class="f" id="hf" novalidate>
+    <div class="fld"><span>区分</span>${seg("origin",["自家生産","導入"],h.origin)}<span class="hint">導入＝初期の繁殖牝馬や購入した馬（母が牧場にいない馬）</span></div>
+    <div id="damOwn" class="fld" ${h.origin==="導入"?"hidden":""}><label class="lbl" for="f-dam">母</label>
+      <input type="text" id="f-dam" data-id="${esc(get(h.damId)?h.damId:"")}" value="${esc(get(h.damId)?nameOf(get(h.damId)):"")}" placeholder="${mares.length?"牧場の牝馬名を途中まで入力":"先に「＋ 繁殖牝馬」で母を登録してください"}" autocomplete="off"></div>
+    <div id="damImp" class="grid2" ${h.origin==="導入"?"":"hidden"}>
+      <label class="fld"><span>母（名前）</span><input type="text" id="f-damName" value="${esc(h.damName||"")}" autocomplete="off"></label>
+      <label class="fld"><span>母父</span><input type="text" id="f-damSire" value="${esc(h.damSireName||"")}" autocomplete="off"></label>
+    </div>
+    <label class="fld"><span>父</span><input type="text" id="f-sire" value="${esc(sireName)}" placeholder="種牡馬名を途中まで入力（ひらがなでも可）" autocomplete="off"></label>
+    <div class="hint" id="pedHint"></div>
+    <label class="fld"><span>馬名</span><input type="text" id="f-name" value="${esc(h.name||"")}" ${h.origin==="導入"?`placeholder="ゲームの繁殖牝馬名を途中まで入力すると候補が出ます"`:`placeholder="未定なら空欄（「母名の生年」で表示）"`} autocomplete="off"></label>
+    <div class="hint" id="catHint">${h.catId&&S.mares.get(h.catId)?`ゲーム内の繁殖牝馬「${esc(S.mares.get(h.catId).name)}」のデータを使っています。`:""}</div>
+    <div class="grid2">
+      <div class="fld"><span>性別</span>${seg("sex",["牡","牝","セ"],h.sex)}</div>
+      <label class="fld"><span>生年</span><input type="text" id="f-year" value="${esc(h.year||"")}" inputmode="numeric" placeholder="例：2018" autocomplete="off"></label>
+    </div>
+    <div class="grid2">
+      <label class="fld"><span>毛色</span><select id="f-color" style="width:100%"><option value="">—</option>${COLORS.map(c=>`<option ${h.color===c?"selected":""}>${c}</option>`).join("")}</select></label>
+      <label class="fld"><span>状態</span><select id="f-status" style="width:100%">${STATUS.map(c=>`<option ${h.status===c?"selected":""}>${c}</option>`).join("")}</select></label>
+    </div>
+    <details class="more" ${s.id||!isNewFoal?"open":""}><summary>能力・適性</summary>
+      <div class="abil-grid" id="secOwn" ${h.origin==="導入"?"hidden":""}>
+        ${P_ALL.map((a,i)=>`${i===0?`<span class="lbl">能力</span>`:i===P_TOP.length?`<span class="lbl">芝・ダート</span>`:i===P_TOP.length+P_SURF.length?`<div class="ab"><span>当歳売却</span><div class="addrow"><input type="text" id="f-sale" value="${esc(h.salePrice||"")}" inputmode="numeric" placeholder="例：1200" autocomplete="off" aria-label="当歳時の売却価格（万円）"><span class="hint" style="align-self:center">万円</span></div></div><span class="lbl">適性</span>`:""}<div class="ab"><span>${esc(a)}</span>${seg("p"+i,POPTS[a]||MARKS,(h.params||{})[a],true)}</div>`).join("")}
+      </div>
+      <div class="abil-grid" id="secImp" ${h.origin==="導入"?"":"hidden"}>${S.settings.abilities.map((a,i)=>`<div class="ab"><span>${esc(a)}</span>${seg("ab"+i,S.settings.grades,(h.abil||{})[a],true)}</div>`).join("")}
+        <div class="ab"><span>ダート</span>${seg("dirt",DIRT,h.dirt,true)}</div></div>
+      <div class="fld" style="margin-top:12px"><span>成長</span>${seg("growth",GROWTH,h.growth,true)}</div>
+      <div class="fld" style="margin-top:8px"><span>距離適性</span><div class="distsel">${distSel("f-distLo",distParse(h.dist)[0],"下限")}<span>〜</span>${distSel("f-distHi",distParse(h.dist)[1],"上限")}<span class="hint">m</span></div></div>
+    </details>
+    <details class="more" ${s.id?"open":""}><summary>成績</summary>
+      <div class="grid3">
+        <label class="fld"><span>出走数</span><input type="text" id="f-starts" value="${esc(h.starts||"")}" inputmode="numeric" autocomplete="off"></label>
+        <label class="fld"><span>勝利数</span><input type="text" id="f-wins" value="${esc(h.wins||"")}" inputmode="numeric" autocomplete="off"></label>
+        <label class="fld"><span>獲得賞金(万円)</span><input type="text" id="f-prize" value="${esc(h.prize||"")}" inputmode="numeric" autocomplete="off"></label>
+      </div>
+      <div class="fld" style="margin-top:10px"><span>主な勝鞍</span>
+        <div class="tags" id="winTags"></div>
+        <div class="addrow"><input type="text" id="f-win" placeholder="レース名を途中まで入力（例：だーびー）" autocomplete="off"><button class="btn" type="button" id="addWin">追加</button></div>
+      </div>
+    </details>
+    <label class="fld"><span>メモ</span><textarea id="f-notes">${esc(h.notes||"")}</textarea></label>
+    <div class="err" id="ferr" role="alert"></div>
+    <div class="actions"><button class="btn primary" type="submit">保存</button>${s.id?"":`<button class="btn" type="button" id="saveNext">保存して続けて登録</button>`}<button class="btn x-cancel" type="button">キャンセル</button></div>
+  </form>`;
+}
+function bindHorseForm(s){
+  const f=$("#hf");
+  const orig = s.id ? get(s.id) : null;
+  const drawTags=()=>{ $("#winTags").innerHTML = s.draft.bigWins.map((w,i)=>`<span class="tag ${isG1(w)?"g1":""}">${esc(w)}<button type="button" data-rm="${i}" aria-label="${esc(w)}を削除">×</button></span>`).join(""); $("#winTags").querySelectorAll("[data-rm]").forEach(b=>b.onclick=()=>{s.draft.bigWins.splice(+b.dataset.rm,1);drawTags();}); };
+  drawTags();
+  const addWin=()=>{ const v=$("#f-win").value.trim(); if(v){ s.draft.bigWins.push(v); $("#f-win").value=""; drawTags(); } $("#f-win").focus(); };
+  $("#addWin").onclick=addWin;
+  $("#f-win").addEventListener("keydown",e=>{
+    if(e.key!=="Enter" || e.isComposing || e.keyCode===229) return;
+    e.preventDefault();
+    if($("#f-win").getAttribute("aria-expanded")==="true" && $("#f-win-ac li[data-i]")) return; // 候補の決定は候補リスト側で行う
+    addWin();
+  });
+  attachAC($("#f-win"),{items:()=>RACES.map(([v,g,alt])=>({value:v,sub:g,alt})),onPick:()=>addWin(),max:60});
+  f.querySelectorAll('input[name="origin"]').forEach(r=>r.onchange=()=>{ const imp=r.value==="導入"; $("#damOwn").hidden=imp; $("#damImp").hidden=!imp; $("#secOwn").hidden=imp; $("#secImp").hidden=!imp; if(imp && !s.id && toInt($("#f-year").value)===S.settings.currentYear) $("#f-year").value=""; $("#f-name").placeholder = imp ? "ゲームの繁殖牝馬名を途中まで入力すると候補が出ます" : "未定なら空欄（「母名の生年」で表示）"; hint(); });
+  // 導入馬: ゲームの繁殖牝馬名と一致したら血統・能力を自動入力
+  $("#f-name").addEventListener("change",()=>{
+    if(f.elements.origin.value!=="導入") return;
+    const v=norm($("#f-name").value); const m=[...S.mares.values()].find(x=>norm(x.name)===v);
+    if(!m) return;
+    if(!s.id){ S.sheet={type:"form",preset:{...presetFromCatalog(m),year:toInt($("#f-year").value)}}; renderSheet(); $("#catHint").textContent=`ゲーム内の繁殖牝馬「${m.name}」の血統と能力を入れました。`; return; }
+    $("#f-sire").value=m.sireName; $("#f-damName").value=m.damName; $("#f-damSire").value=m.damSireName; if(m.color) $("#f-color").value=m.color;
+    s.catPreset=presetFromCatalog(m); $("#catHint").textContent=`「${m.name}」の血統を入れました（能力は変えていません）。`; hint();
+  });
+  const hint=()=>{
+    const sn=$("#f-sire").value.trim(); const sire=findSireByName(sn);
+    const imp=f.elements.origin.value==="導入";
+    const dam = imp?null:get($("#f-dam").dataset.id);
+    const parts=[];
+    if(sn) parts.push(sire? `父系 ${lineOf(sire)||"—"}` : "リストにない種牡馬です（名前だけ記録します）");
+    if(dam) parts.push(`母父 ${sireLabel(dam)||"—"}`);
+    if(sire && dam){
+      const sl = lineOf(sire), dl = lineOf(get(dam.sireId)) || "";
+      if(sl && dl && sl===dl) parts.push("父と母父が同じ父系です");
+    }
+    $("#pedHint").textContent = parts.join(" ・ ");
+    const y=toInt($("#f-year").value);
+    if(dam && dam.year && y && y-dam.year<3) parts.push(`注意：母 ${nameOf(dam)} の生年が${dam.year}年になっています。仔の生年（${y}年）と近すぎるので、母の生年を確認してください`);
+    if(!imp && dam && !s.id && !$("#f-name").value) $("#f-name").placeholder = `空欄なら「${nameOf(dam)}の${$("#f-year").value}」`;
+  };
+  ["#f-sire","#f-dam","#f-year"].forEach(sel=>{ const el=$(sel); el.addEventListener("input",hint); el.addEventListener("change",hint); });
+  attachAC($("#f-sire"),{items:sireItems});
+  attachAC($("#f-damSire"),{items:sireItems});
+  attachAC($("#f-dam"),{items:()=>ownMareItems(s.id)});
+  attachAC($("#f-name"),{items:()=>f.elements.origin.value==="導入"?catMareItems():[]});
+  hint();
+  f.querySelectorAll(".x-cancel").forEach(b=>b.onclick=closeSheet);
+  const collect=()=>{
+    const origin=f.elements.origin.value||"自家生産";
+    const sn=$("#f-sire").value.trim(); const sire=findSireByName(sn);
+    const body={...(orig||{}),cat:"own",origin,
+      name:$("#f-name").value.trim(), sex:f.elements.sex.value||"牡",
+      year:toInt($("#f-year").value), color:$("#f-color").value, status:$("#f-status").value,
+      sireId:sire?sire.id:null, sireName:sn,
+      growth:f.elements.growth.value, dist:(()=>{ let a=toInt($("#f-distLo").value), b=toInt($("#f-distHi").value); if(a&&b&&a>b) [a,b]=[b,a]; if(!a&&!b) return ""; return a&&b ? `${a}～${b}m` : a ? `${a}m～` : `～${b}m`; })(),
+      starts:toInt($("#f-starts").value)||0, wins:toInt($("#f-wins").value)||0, prize:toInt($("#f-prize").value)||0,
+      bigWins:[...s.draft.bigWins], notes:$("#f-notes").value.trim(), updatedAt:Date.now()};
+    if(!orig) body.createdAt=Date.now();
+    const cp = s.catPreset || (!orig && s.preset && s.preset.catId ? s.preset : null);
+    if(cp){ body.catId=cp.catId; body.abilNum={...(cp.abilNum||{})}; }
+    if(origin==="導入") body.dirt=f.elements.dirt.value;
+    else { const pr={}; P_ALL.forEach((a,i)=>{ const v=f.elements["p"+i].value; if(v) pr[a]=v; }); body.params=pr; body.salePrice=toInt($("#f-sale").value); }
+    const abil={...(orig&&orig.abil||{})};
+    if(origin==="導入") S.settings.abilities.forEach((a,i)=>{ const v=f.elements["ab"+i].value; if(v) abil[a]=v; else delete abil[a]; });
+    body.abil=abil;
+    if(body.abilNum){ for(const k of Object.keys(body.abilNum)) if(cp && cp.abil && cp.abil[k]!==abil[k]) delete body.abilNum[k]; else if(!cp && orig && orig.abil && orig.abil[k]!==abil[k]) delete body.abilNum[k]; }
+    if(origin==="導入"){ body.damId=null; body.damName=$("#f-damName").value.trim(); body.damSireName=$("#f-damSire").value.trim(); }
+    else { const d=get($("#f-dam").dataset.id); body.damId=d?d.id:null; body.damName=d?nameOf(d):""; body.damSireName=d?sireLabel(d):""; }
+    return body;
+  };
+  const submit=async(next)=>{
+    const b=collect(); const err=$("#ferr");
+    if(!b.name && !(b.damId||b.damName)){ err.textContent="馬名か母のどちらかを入れてください。"; return; }
+    if(b.origin==="自家生産" && !b.damId){ err.textContent="自家生産の馬は、母を候補から選んでください。母が牧場にいない場合は区分を「導入」にしてください。"; return; }
+    const dm=get(b.damId);
+    if(dm && dm.year && b.year && b.year<=dm.year){ err.textContent=`母 ${nameOf(dm)} の生年（${dm.year}年）以前の年には登録できません。先に母の詳細を開き「編集」で母の生年を直してください。`; return; }
+    if(s.id && b.year){ const early=kids(s.id).filter(k=>k.year && k.year<=b.year); if(early.length){ err.textContent=`産駒 ${nameOf(early[0])}（${early[0].year}年）より後の生年にはできません。`; return; } }
+    if(b.damId && s.id && (b.damId===s.id || descendants(s.id).some(d=>d.id===b.damId))){ err.textContent="自分や自分の子孫を母にはできません。"; return; }
+    err.textContent="";
+    const id = s.id || newId();
+    f.querySelectorAll("button").forEach(x=>x.disabled=true);
+    try{
+      await saveHorse(id,b);
+      toast(`${nameOf({...b,id})} を保存しました`);
+      if(next){ S.sheet={type:"form",preset:{origin:b.origin,year:b.year,status:b.status,sex:b.origin==="導入"?"牝":"牡"}}; renderSheet(); $("#f-dam")?.focus(); }
+      else openSheet({type:"detail",id});
+    }catch(e){ err.textContent=dbErr(e); f.querySelectorAll("button").forEach(x=>x.disabled=false); }
+  };
+  f.onsubmit=e=>{e.preventDefault();submit(false);};
+  const sn=$("#saveNext"); if(sn) sn.onclick=()=>submit(true);
+}
+
+/* ---------- sire form ---------- */
+function sireForm(s){
+  const h = s.id ? get(s.id) : {cat:"sire",sex:"牡",region:"国内"};
+  return `<div class="sheet-head"><h2>${s.id?"種牡馬を編集":"種牡馬を追加"}</h2><button class="x" aria-label="閉じる" type="button">×</button></div>
+  <form class="f" id="sf" novalidate>
+    <label class="fld"><span>馬名</span><input type="text" id="g-name" value="${esc(h.name||"")}" autocomplete="off"></label>
+    <div class="grid2">
+      <label class="fld"><span>父</span><input type="text" id="g-sire" value="${esc(h.sireName||"")}" autocomplete="off"></label>
+      <label class="fld"><span>母父</span><input type="text" id="g-dsire" value="${esc(h.damSireName||"")}" autocomplete="off"></label>
+    </div>
+    <div class="grid2">
+      <label class="fld"><span>父系</span><input type="text" id="g-line" value="${esc(h.line||"")}" placeholder="例：サンデーサイレンス系" autocomplete="off"></label>
+      <label class="fld"><span>大系統</span><select id="g-major" style="width:100%"><option value="">—</option>${MAJOR.map(m=>`<option ${h.majorLine===m?"selected":""}>${m}</option>`).join("")}</select></label>
+    </div>
+    <div class="hint" id="g-hint"></div>
+    <div class="fld"><span>地域</span>${seg("region",["国内","海外"],h.region||"国内")}</div>
+    <label class="fld"><span>メモ</span><textarea id="g-notes" placeholder="種付料、ゲーム内の特徴など">${esc(h.notes||"")}</textarea></label>
+    <div class="err" id="gerr" role="alert"></div>
+    <div class="actions"><button class="btn primary" type="submit">保存</button><button class="btn x-cancel" type="button">キャンセル</button></div>
+  </form>`;
+}
+function bindSireForm(s){
+  const f=$("#sf"); const orig=s.id?get(s.id):null;
+  f.querySelector(".x-cancel").onclick=closeSheet;
+  attachAC($("#g-sire"),{items:sireItems});
+  attachAC($("#g-dsire"),{items:sireItems});
+  $("#g-sire").addEventListener("change",()=>{
+    const p=findSireByName($("#g-sire").value.trim());
+    if(p && !$("#g-line").value){ $("#g-line").value=lineOf(p); }
+    if(p && !$("#g-major").value){ $("#g-major").value=majorOf(p)||""; }
+    $("#g-hint").textContent = p? "父の情報から父系を入れました。必要なら直してください。":"";
+  });
+  f.onsubmit=async e=>{
+    e.preventDefault();
+    const name=$("#g-name").value.trim(); const err=$("#gerr");
+    if(!name){ err.textContent="馬名を入れてください。"; return; }
+    const dup = masterSires().find(x=>x.name===name && x.id!==s.id);
+    if(dup){ err.textContent="同じ名前の種牡馬がすでにいます。"; return; }
+    const body={...(orig||{}),cat:"sire",sex:"牡",name,sireName:$("#g-sire").value.trim(),damSireName:$("#g-dsire").value.trim(),
+      line:$("#g-line").value.trim(),majorLine:$("#g-major").value,region:f.elements.region.value||"国内",notes:$("#g-notes").value.trim(),hidden:!!(orig&&orig.hidden)};
+    const id=s.id||newId();
+    try{ await saveHorse(id,body); toast(`${name} を保存しました`); openSheet({type:"detail",id}); }
+    catch(e2){ err.textContent=dbErr(e2); }
+  };
+}
+
+/* ---------- sync boot ---------- */
+async function boot(){
+  try{
+    const raw=localStorage.getItem(LOCAL_KEY);
+    S.storedRaw=raw;
+    if(raw!==null){const d=readEnvelope(JSON.parse(raw));S.horses=d.horses;S.settings=d.settings;S.baseSha=d.baseSha;S.dirty=d.dirty;}
+    const key=localStorage.getItem(TOKEN_KEY);
+    if(tokenValid(key))S.token=key;
+    S.syncMessage=S.dirty?"この端末に保存・同期待ち":S.token?"同期確認待ち":"未接続";
+  }catch(e){S.localError=dbErr(e);S.viewOnly=true;}
+  if(!S.catalogs)S.tab="settings";
+  S.ready=true;render();
+  if(S.token&&!S.viewOnly)await syncNow();
+  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&S.token&&!S.viewOnly&&!S.sheet&&S.tab!=="settings")void syncNow();});
+}
+boot();
+})();
+</script>
+
+</body></html>
